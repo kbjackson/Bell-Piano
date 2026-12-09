@@ -30,6 +30,7 @@ export async function Header() {
                   <Link href="/dashboard" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Dashboard</Link>
                   <Link href="/playbooks" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My Playbooks</Link>
                   <Link href="/mic-test" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Microphone setup</Link>
+                  <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My account &amp; password</Link>
                   <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
                     <button className="w-full rounded-lg px-3 py-2 text-left hover:bg-ink/5 dark:hover:bg-white/10">Sign out</button>
                   </form>
