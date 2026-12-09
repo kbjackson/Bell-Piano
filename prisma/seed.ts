@@ -59,6 +59,27 @@ async function main() {
   }
   const foundations = await db.playbook.findUniqueOrThrow({ where: { slug: "foundations" } });
 
+  // ---- Optional production admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD) ----
+  const publisherTenant = await db.tenant.upsert({ where: { slug: "ssb-music" }, update: {}, create: { slug: "ssb-music", name: PUBLISHER, kind: "SCHOOL" } });
+  await db.contentEntitlement.upsert({ where: { tenantId_playbookId: { tenantId: publisherTenant.id, playbookId: foundations.id } }, update: {}, create: { tenantId: publisherTenant.id, playbookId: foundations.id, source: "grant" } });
+  if (process.env.SEED_ADMIN_EMAIL && process.env.SEED_ADMIN_PASSWORD) {
+    const email = process.env.SEED_ADMIN_EMAIL.toLowerCase();
+    const admin = await db.user.upsert({
+      where: { email },
+      update: {},
+      create: { email, name: process.env.SEED_ADMIN_NAME ?? "Platform Admin", isSuperAdmin: true, passwordHash: await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12) },
+    });
+    for (const role of ["SCHOOL_ADMIN", "CONTENT_MANAGER"] as const) {
+      await db.tenantMembership.upsert({ where: { tenantId_userId_role: { tenantId: publisherTenant.id, userId: admin.id, role } }, update: {}, create: { tenantId: publisherTenant.id, userId: admin.id, role } });
+    }
+    console.log(`Admin account ready: ${email}`);
+  }
+
+  if (process.env.SEED_DEMO_USERS === "false") {
+    console.log("Seeded curriculum only (SEED_DEMO_USERS=false).");
+    return;
+  }
+
   // ---- Demo tenants and users ----
   const hash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const user = (email: string, name: string, isSuperAdmin = false) =>
