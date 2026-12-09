@@ -20,6 +20,7 @@ export default async function PlaybookPage({ params }: { params: Promise<{ slug:
     ? await db.studentProgress.findMany({ where: { studentProfileId: ctx.studentProfileId, lessonId: { in: edition.lessons.map((l) => l.id) } } })
     : [];
   const status = new Map<string, LessonStatus>(progress.map((p) => [p.lessonId, p.status]));
+  const isStaff = ctx.user.isSuperAdmin || ctx.roles.some((r) => r !== "STUDENT" && r !== "GUARDIAN");
   const pct = completionPct([...status.values()], edition.lessons.length);
   const done = [...status.values()].filter((s) => DONE_STATUSES.includes(s)).length;
 
@@ -41,7 +42,7 @@ export default async function PlaybookPage({ params }: { params: Promise<{ slug:
       <ol className="mt-8 space-y-3">
         {edition.lessons.map((l) => {
           const s = status.get(l.id) ?? "NOT_STARTED";
-          const open = !ctx.studentProfileId || isUnlocked(l, status, edition.sequentialUnlock);
+          const open = !ctx.studentProfileId || isStaff || isUnlocked(l, status, edition.sequentialUnlock);
           const inner = (
             <>
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full font-serif text-lg ${DONE_STATUSES.includes(s) ? "bg-gold text-white" : "bg-ink/5 dark:bg-white/10"}`}>

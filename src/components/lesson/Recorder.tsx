@@ -5,7 +5,7 @@ import { pickMimeType, formatDuration } from "./recording";
 
 export type SavedRecording = { id: string; createdAt: string; durationSec: number; status: "SAVED" | "SUBMITTED" | "REVIEWED" };
 
-export function Recorder({ lessonId, initial, onStatus, enabled }: { lessonId: string; initial: SavedRecording[]; onStatus: (s: string) => void; enabled: boolean }) {
+export function Recorder({ lessonId, initial, onStatus, enabled, enablePractice }: { lessonId: string; initial: SavedRecording[]; onStatus: (s: string) => void; enabled: boolean; enablePractice?: React.ReactNode }) {
   const mic = useMicrophone();
   const [state, setState] = useState<"idle" | "recording" | "paused" | "review">("idle");
   const [elapsed, setElapsed] = useState(0);
@@ -103,7 +103,13 @@ export function Recorder({ lessonId, initial, onStatus, enabled }: { lessonId: s
     if (res.ok) setSaved((s) => s.filter((r) => r.id !== id));
   };
 
-  if (!enabled) return <p className="text-sm text-ink/60 dark:text-gray-400">Recording is available to student accounts.</p>;
+  if (!enabled)
+    return (
+      <div className="rounded-xl bg-ink/5 p-4 text-sm dark:bg-white/5">
+        <p>You’re viewing this lesson as staff. To record and track your own practice, turn on a personal practice profile.</p>
+        {enablePractice}
+      </div>
+    );
   if (!supported) return <p className="text-sm text-red-700">Your browser does not support audio recording. Try the latest Chrome, Edge, Firefox or Safari.</p>;
 
   const live = state === "recording" || state === "paused";

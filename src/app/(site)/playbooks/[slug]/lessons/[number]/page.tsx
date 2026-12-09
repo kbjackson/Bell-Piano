@@ -4,6 +4,7 @@ import { requireContext, HttpError } from "@/lib/context";
 import { db } from "@/lib/db";
 import { loadPlaybookForTenant, isUnlocked, DONE_STATUSES } from "@/lib/curriculum";
 import { LessonStudio } from "@/components/lesson/LessonStudio";
+import { enablePersonalPractice } from "../../../actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
   return { title: `Lesson ${(await params).number}` };
@@ -28,7 +29,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const spId = ctx.studentProfileId;
   const progress = spId ? await db.studentProgress.findMany({ where: { studentProfileId: spId, lessonId: { in: edition.lessons.map((l) => l.id) } } }) : [];
   const status = new Map<string, LessonStatus>(progress.map((p) => [p.lessonId, p.status]));
-  if (spId && !isUnlocked(summary, status, edition.sequentialUnlock)) redirect(`/playbooks/${slug}?locked=${n}`);
+  // Staff (teachers, admins, curriculum managers) can open any lesson, even with a practice profile.
+  const isStaff = ctx.user.isSuperAdmin || ctx.roles.some((r) => r !== "STUDENT" && r !== "GUARDIAN");
+  if (spId && !isStaff && !isUnlocked(summary, status, edition.sequentialUnlock)) redirect(`/playbooks/${slug}?locked=${n}`);
 
   const lesson = await db.lesson.findUniqueOrThrow({
     where: { id: summary.id },
@@ -73,6 +76,12 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       nextNumber={next?.number ?? null}
       allowPrint={edition.allowPrint}
       copyright={edition.copyrightNotice}
+      enablePractice={
+        <form action={enablePersonalPractice} className="mt-3">
+          <input type="hidden" name="returnTo" value={`/playbooks/${slug}/lessons/${n}`} />
+          <button className="btn-primary">Practice this lesson myself</button>
+        </form>
+      }
     />
   );
 }

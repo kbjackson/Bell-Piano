@@ -33,6 +33,7 @@ type Props = {
   nextNumber: number | null;
   allowPrint: boolean;
   copyright: string;
+  enablePractice?: React.ReactNode;
 };
 
 async function post(body: object) {
@@ -160,7 +161,7 @@ export function LessonStudio(p: Props) {
           <div className="flex-1 overflow-y-auto p-4">
             {/* Recorder stays mounted (hidden) so switching tabs never interrupts a recording */}
             <div hidden={tab !== "record"}>
-              <Recorder lessonId={p.lesson.id} initial={p.recordings} enabled={p.canPractice} onStatus={(s) => setStatus((cur) => (cur === "NOT_STARTED" || cur === "IN_PROGRESS" || s === "SUBMITTED_FOR_REVIEW" && cur === "PRACTICED" ? s : cur))} />
+              <Recorder lessonId={p.lesson.id} initial={p.recordings} enabled={p.canPractice} enablePractice={p.enablePractice} onStatus={(s) => setStatus((cur) => (cur === "NOT_STARTED" || cur === "IN_PROGRESS" || s === "SUBMITTED_FOR_REVIEW" && cur === "PRACTICED" ? s : cur))} />
               {p.lesson.referenceAudio.length > 0 && (
                 <div className="mt-6">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink/60 dark:text-gray-400">Reference performance</p>
