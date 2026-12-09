@@ -1,0 +1,507 @@
+// Bell Piano data model.
+// Tenant-owned records carry `tenantId`; authorization is enforced server-side
+// (see src/lib/authz.ts). Publisher curriculum (playbooks, editions, lessons,
+// assets) is owned by Susan Staples Bell Music Company and is NOT tenant-scoped;
+// tenants get access to it through ContentEntitlement.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Tenancy & identity ----------
+
+enum TenantKind {
+  INDIVIDUAL // a self-subscribed student
+  FAMILY
+  TEACHER // independent teacher
+  STUDIO
+  SCHOOL
+}
+
+enum Role {
+  SCHOOL_ADMIN // music school / studio administrator
+  TEACHER
+  STUDENT
+  GUARDIAN
+  CONTENT_MANAGER // Susan Staples Bell Music Company curriculum staff
+}
+
+model Tenant {
+  id                     String     @id @default(cuid())
+  slug                   String     @unique
+  name                   String
+  kind                   TenantKind
+  brandName              String? // optional studio co-branding
+  brandLogoUrl           String?
+  storageLimitMb         Int        @default(2048)
+  requireTeacherApproval Boolean    @default(false)
+  settings               Json       @default("{}")
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+
+  memberships        TenantMembership[]
+  studentProfiles    StudentProfile[]
+  teacherProfiles    TeacherProfile[]
+  guardianLinks      GuardianRelationship[]
+  teacherAssignments TeacherStudentAssignment[]
+  lessonAssignments  LessonAssignment[]
+  progress           StudentProgress[]
+  practiceSessions   PracticeSession[]
+  recordings         PracticeRecording[]
+  feedback           TeacherFeedback[]
+  subscriptions      Subscription[]
+  entitlements       ContentEntitlement[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  passwordHash  String?
+  isSuperAdmin  Boolean   @default(false) // Platform Super Administrator
+  mfaEnabled    Boolean   @default(false)
+  mfaSecret     String?
+  emailVerified DateTime?
+  // "Resume practice" pointer
+  lastTenantId  String?
+  lastLessonId  String?
+  lastOpenedAt  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  memberships     TenantMembership[]
+  studentProfiles StudentProfile[]
+  teacherProfiles TeacherProfile[]
+  guardianOf      GuardianRelationship[] @relation("GuardianUser")
+  feedbackGiven   TeacherFeedback[]
+  assignmentsMade LessonAssignment[]     @relation("AssignedBy")
+  notifications   Notification[]
+  auditLogs       AuditLog[]
+}
+
+model TenantMembership {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, role])
+  @@index([userId])
+}
+
+model StudentProfile {
+  id              String    @id @default(cuid())
+  tenantId        String
+  userId          String? // under-13 students may be managed by a guardian without their own login
+  displayName     String
+  skillLevel      Int       @default(1)
+  isMinor         Boolean   @default(false)
+  guardianConsent DateTime? // when parental consent was recorded
+  practiceGoalMin Int       @default(20) // daily practice goal in minutes
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  tenant      Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guardians   GuardianRelationship[]
+  teachers    TeacherStudentAssignment[]
+  assignments LessonAssignment[]
+  progress    StudentProgress[]
+  sessions    PracticeSession[]
+  recordings  PracticeRecording[]
+
+  @@unique([tenantId, userId])
+  @@index([tenantId])
+}
+
+model TeacherProfile {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  bio       String?
+  createdAt DateTime @default(now())
+
+  tenant   Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students TeacherStudentAssignment[]
+
+  @@unique([tenantId, userId])
+}
+
+model GuardianRelationship {
+  id               String    @id @default(cuid())
+  tenantId         String
+  guardianUserId   String
+  studentProfileId String
+  relationship     String    @default("Parent")
+  consentGivenAt   DateTime?
+  createdAt        DateTime  @default(now())
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guardian User           @relation("GuardianUser", fields: [guardianUserId], references: [id], onDelete: Cascade)
+  student  StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([guardianUserId, studentProfileId])
+  @@index([tenantId])
+}
+
+model TeacherStudentAssignment {
+  id               String   @id @default(cuid())
+  tenantId         String
+  teacherProfileId String
+  studentProfileId String
+  createdAt        DateTime @default(now())
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherProfileId, studentProfileId])
+  @@index([tenantId])
+}
+
+// ---------- Publisher curriculum (not tenant-scoped) ----------
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Playbook {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  subtitle    String?
+  description String?
+  level       Int // 1 Foundations, 2 Discovery, 3 Mastery, 4 Performance
+  levelLabel  String
+  author      String
+  publisher   String   @default("Susan Staples Bell Music Company")
+  coverUrl    String?
+  coverColor  String   @default("#1f2a44")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  editions     PlaybookEdition[]
+  entitlements ContentEntitlement[]
+  assignments  LessonAssignment[]
+}
+
+model PlaybookEdition {
+  id               String        @id @default(cuid())
+  playbookId       String
+  version          String // e.g. "1st Edition"
+  status           ContentStatus @default(DRAFT)
+  isCurrent        Boolean       @default(false)
+  copyrightNotice  String
+  allowPrint       Boolean       @default(false)
+  allowDownload    Boolean       @default(false)
+  sequentialUnlock Boolean       @default(true) // lessons unlock once prerequisites are complete
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+
+  playbook Playbook @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  lessons  Lesson[]
+
+  @@unique([playbookId, version])
+}
+
+model Lesson {
+  id                   String   @id @default(cuid())
+  editionId            String
+  number               Int
+  slug                 String
+  title                String
+  objective            String
+  description          String
+  recommendedTempo     Int? // BPM
+  prerequisiteLessonId String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  edition        PlaybookEdition     @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  prerequisite   Lesson?             @relation("Prereq", fields: [prerequisiteLessonId], references: [id], onDelete: SetNull)
+  unlocks        Lesson[]            @relation("Prereq")
+  instruction    LessonInstruction?
+  sheetMusic     SheetMusicAsset[]
+  referenceAudio ReferenceAudio[]
+  assignments    LessonAssignment[]
+  progress       StudentProgress[]
+  sessions       PracticeSession[]
+  recordings     PracticeRecording[]
+
+  @@unique([editionId, number])
+  @@unique([editionId, slug])
+}
+
+model LessonInstruction {
+  id                 String   @id @default(cuid())
+  lessonId           String   @unique
+  objectives         String[]
+  skills             String[]
+  tempoNote          String?
+  fingering          String?
+  practiceTechniques String[]
+  commonMistakes     String[]
+  repetitions        String?
+  completionCriteria String?
+  videoUrl           String?
+  demoAudioUrl       String?
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+enum SheetFormat {
+  PDF
+  SVG
+  PNG
+  MUSICXML
+}
+
+model SheetMusicAsset {
+  id         String      @id @default(cuid())
+  lessonId   String
+  format     SheetFormat
+  title      String?
+  storageKey String? // private object storage key (R2/S3)
+  inlineData String?     @db.Text // small assets (e.g. demo MusicXML) stored inline
+  pageCount  Int         @default(1)
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+model ReferenceAudio {
+  id          String   @id @default(cuid())
+  lessonId    String
+  title       String
+  storageKey  String
+  mimeType    String
+  durationSec Int?
+  createdAt   DateTime @default(now())
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Learning activity (tenant-scoped) ----------
+
+model LessonAssignment {
+  id               String    @id @default(cuid())
+  tenantId         String
+  studentProfileId String
+  assignedById     String
+  playbookId       String?
+  lessonId         String?
+  goal             String?
+  dueAt            DateTime?
+  createdAt        DateTime  @default(now())
+
+  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student    StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  assignedBy User           @relation("AssignedBy", fields: [assignedById], references: [id])
+  playbook   Playbook?      @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  lesson     Lesson?        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, studentProfileId])
+}
+
+enum LessonStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PRACTICED
+  SUBMITTED_FOR_REVIEW
+  TEACHER_REVIEW_REQUIRED
+  COMPLETED
+  MASTERED
+}
+
+model StudentProgress {
+  id               String       @id @default(cuid())
+  tenantId         String
+  studentProfileId String
+  lessonId         String
+  status           LessonStatus @default(NOT_STARTED)
+  practiceSeconds  Int          @default(0)
+  notes            String?      @db.Text
+  startedAt        DateTime?
+  completedAt      DateTime?
+  lastOpenedAt     DateTime?
+  updatedAt        DateTime     @updatedAt
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student  StudentProfile    @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  lesson   Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  feedback TeacherFeedback[]
+
+  @@unique([studentProfileId, lessonId])
+  @@index([tenantId])
+}
+
+model PracticeSession {
+  id               String    @id @default(cuid())
+  tenantId         String
+  studentProfileId String
+  lessonId         String
+  startedAt        DateTime  @default(now())
+  endedAt          DateTime?
+  durationSec      Int       @default(0)
+
+  tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student    StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  lesson     Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  recordings PracticeRecording[]
+
+  @@index([tenantId, studentProfileId, startedAt])
+}
+
+enum RecordingStatus {
+  SAVED
+  SUBMITTED
+  REVIEWED
+}
+
+model PracticeRecording {
+  id               String          @id @default(cuid())
+  tenantId         String
+  studentProfileId String
+  lessonId         String
+  sessionId        String?
+  storageKey       String
+  mimeType         String
+  sizeBytes        Int
+  durationSec      Int
+  status           RecordingStatus @default(SAVED)
+  practiceDate     DateTime        @default(now())
+  submittedAt      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime        @default(now())
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student  StudentProfile    @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  lesson   Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  session  PracticeSession?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  feedback TeacherFeedback[]
+
+  @@index([tenantId, studentProfileId, lessonId])
+}
+
+model TeacherFeedback {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  teacherUserId       String
+  recordingId         String?
+  progressId          String?
+  body                String   @db.Text
+  audioKey            String?
+  requestMorePractice Boolean  @default(false)
+  createdAt           DateTime @default(now())
+
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher   User               @relation(fields: [teacherUserId], references: [id])
+  recording PracticeRecording? @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  progress  StudentProgress?   @relation(fields: [progressId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+// ---------- Commercial ----------
+
+enum PlanCode {
+  INDIVIDUAL
+  FAMILY
+  TEACHER
+  STUDIO
+  SCHOOL
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  tenantId               String
+  plan                   PlanCode
+  status                 SubscriptionStatus @default(TRIALING)
+  billingProvider        String             @default("stripe")
+  externalCustomerId     String?
+  externalSubscriptionId String?            @unique
+  seatLimit              Int
+  annual                 Boolean            @default(false)
+  trialEndsAt            DateTime?
+  currentPeriodEnd       DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model ContentEntitlement {
+  id         String    @id @default(cuid())
+  tenantId   String
+  playbookId String
+  source     String    @default("subscription") // subscription | purchase | grant | woocommerce
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  playbook Playbook @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, playbookId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  tenantId  String
+  userId    String
+  kind      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  actorUserId String?
+  action      String
+  targetType  String?
+  targetId    String?
+  ip          String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  actor  User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+}

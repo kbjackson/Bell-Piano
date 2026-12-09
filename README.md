@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bell Piano™
 
-## Getting Started
+**Learn. Practice. Record. Master.**
 
-First, run the development server:
+A multi-tenant piano education SaaS for **Susan Staples Bell Music Company**: an interactive digital piano method book with sheet music, guided lesson instructions, in-browser practice recording, progress tracking, and teacher review.
+
+> **Status: Phase 1 (Foundation & MVP).** All sheet music, the logo, brand colours, pricing and welcome copy are **placeholders**. See [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
+
+## Stack
+
+Next.js 15 (App Router, TypeScript) · React 19 · Tailwind CSS 4 · PostgreSQL 16 + Prisma 6 · Auth.js v5 · MediaRecorder + Web Audio · OpenSheetMusicDisplay (MusicXML) · PDF.js · S3-compatible storage (Cloudflare R2) · Docker + NGINX · Cloudflare.
+
+## What's in Phase 1
+
+- Branded landing page (welcome, 9-step learning process, practice schedule, mic test, skill levels, library, plans)
+- Email/password sign-in, self-service student signup with a 14-day trial
+- Multi-tenancy: every learning record carries `tenantId`, resolved server-side from the session; publisher curriculum is shared via entitlements
+- Six roles: Platform Super Admin, Studio Admin, Teacher, Student, Parent/Guardian, Curriculum Manager
+- **Bell Piano Foundations** playbook: 20 lessons with instructions and original placeholder exercises (MusicXML)
+- Interactive lesson studio: sheet viewer (zoom, fit width/page, focus/full-screen), instructions popup, recorder (mic select, level meter, start/pause/resume/stop, preview, save, delete, submit, multiple attempts), metronome, practice timer, notes, teacher feedback, previous/complete/next, sequential unlocking, resume-where-you-left-off
+- Dashboards: student (progress, streaks, badges, recordings, assignments, feedback), teacher (roster, review recordings, approve/request more practice), guardian, studio admin (settings, seats, storage), curriculum (publish/unpublish), platform (tenants)
+- Private recordings (authenticated, tenant-checked streaming; presigned URLs on R2), audit log, rate limiting, security headers
+
+## Quick start (development)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env            # set DATABASE_URL, AUTH_SECRET; STORAGE_DRIVER=local
+npm install
+npx prisma migrate dev
+npm run db:seed                 # demo tenants, users and the 20 lessons
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo accounts (password `BellPiano!2026`): `student@`, `teacher@`, `parent@`, `studio@`, `solo@`, `curriculum@`, `admin@bellpiano.test`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm test` | Unit tests (Vitest) |
+| `npm run typecheck` / `lint` | TypeScript / ESLint |
+| `npm run db:migrate` | Apply migrations (production) |
+| `npm run db:seed` | Seed demo content |
+| `node e2e/smoke.mjs` | Browser smoke test (see file header) |
 
-## Learn More
+## Documentation
 
-To learn more about Next.js, take a look at the following resources:
+- [Deployment (Docker, NGINX, Cloudflare, xCloud VPS)](docs/DEPLOYMENT.md)
+- [Backup & recovery](docs/BACKUP.md)
+- [API reference](docs/API.md)
+- [Administrator guide](docs/ADMIN_GUIDE.md)
+- [User guide](docs/USER_GUIDE.md)
+- [Placeholders & roadmap](docs/PLACEHOLDERS.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+prisma/schema.prisma      data model (tenants, roles, curriculum, progress, recordings, billing, audit)
+prisma/data/              demo curriculum (replace with publisher content)
+src/app/(site)/           pages: landing, auth, dashboard, playbooks, lesson studio, mic test
+src/app/api/              route handlers: progress, recordings, sheet assets, tenant switch, health
+src/components/lesson/    LessonStudio, SheetViewer, Recorder, Metronome, InstructionsModal
+src/lib/                  auth, tenant context, access control, storage, curriculum, MusicXML generator
+docker/, docker-compose.yml, Dockerfile, scripts/   deployment and backups
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+© Susan Staples Bell Music Company. All rights reserved.

@@ -1,0 +1,46 @@
+# Bell Piano production stack for a single Linux VPS (e.g. VPS-03).
+# Cloudflare (DNS + proxy) -> NGINX (TLS, :443) -> app (:3000) -> Postgres
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bellpiano
+      POSTGRES_USER: bellpiano
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bellpiano -d bellpiano"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    image: bell-piano:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://bellpiano:${POSTGRES_PASSWORD}@db:5432/bellpiano
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/.data/uploads
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/bellpiano.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/certs:/etc/nginx/certs:ro
+
+volumes:
+  pgdata:
+  uploads:
