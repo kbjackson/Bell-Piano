@@ -4,7 +4,9 @@
 
 ## VPS-03 quick path (xCloud NGINX)
 1. In Cloudflare, add `bell-piano` (A record → VPS-03 IP, proxied). SSL/TLS mode **Full (strict)**.
-2. In xCloud, create a site for `bell-piano.ssbmusic.com` (reverse-proxy / custom NGINX), issue its certificate, and add the contents of `docker/nginx/xcloud-site-snippet.conf` to its NGINX config.
+2. In xCloud, create a site for `bell-piano.ssbmusic.com`, issue its Let's Encrypt certificate, then under Tools → Nginx Customization add **two** configs:
+   - type **main_location**: the `client_max_body_size`, `real_ip_header`, `location /` and `location = /icon.svg` parts of `docker/nginx/xcloud-site-snippet.conf`;
+   - type **server** (e.g. `next-static.conf`): the `location ^~ /_next/ { ... }` block. It must be server-level, otherwise xCloud's static-file regex serves CSS/JS from disk and they 404.
 3. On the server:
    ```bash
    cd /home/cresora/bell-piano   # code is rsynced here from a Mac (no GitHub creds on the server)
