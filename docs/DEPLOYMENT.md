@@ -1,11 +1,29 @@
-# Deployment (Linux VPS, e.g. VPS-03 managed by xCloud)
+# Deployment
+
+**Production target:** VPS-03 (xCloud-managed, xCloud runs NGINX) · app domain **bell-piano.ssbmusic.com** · sales site **ssbmusic.com** · DNS on Cloudflare.
+
+## VPS-03 quick path (xCloud NGINX)
+1. In Cloudflare, add `bell-piano` (A record → VPS-03 IP, proxied). SSL/TLS mode **Full (strict)**.
+2. In xCloud, create a site for `bell-piano.ssbmusic.com` (reverse-proxy / custom NGINX), issue its certificate, and add the contents of `docker/nginx/xcloud-site-snippet.conf` to its NGINX config.
+3. On the server:
+   ```bash
+   git clone https://github.com/kbjackson/bell-piano.git /opt/bell-piano && cd /opt/bell-piano
+   cp .env.example .env   # set AUTH_SECRET, POSTGRES_PASSWORD, R2 keys; APP_PORT if 3100 is taken
+   docker compose -f docker-compose.xcloud.yml up -d --build
+   curl -fs http://127.0.0.1:3100/api/health
+   ```
+4. Visit https://bell-piano.ssbmusic.com.
+
+The generic stack below (with its own NGINX container) is for servers without xCloud.
+
+# Generic deployment (Linux VPS)
 
 Architecture: **Cloudflare** (DNS, proxy, WAF) → **NGINX** (TLS, rate limits) → **app** container (Next.js, port 3000) → **Postgres** container. Recordings and curriculum assets live in **Cloudflare R2** (private bucket).
 
 ## 1. Prerequisites
 - Docker Engine + Compose plugin on the VPS.
 - A Cloudflare R2 bucket (private) and an API token with Object Read & Write on that bucket.
-- A DNS record (e.g. `app.bellpiano.com`) proxied through Cloudflare, SSL mode **Full (strict)**.
+- A DNS record (e.g. `bell-piano.ssbmusic.com`) proxied through Cloudflare, SSL mode **Full (strict)**.
 
 ## 2. Configure
 ```bash
@@ -25,7 +43,7 @@ docker compose up -d --build
 # first time only, to load demo content:
 docker compose run --rm -e RUN_SEED=true app true
 docker compose logs -f app
-curl -fs https://app.bellpiano.com/api/health
+curl -fs https://bell-piano.ssbmusic.com/api/health
 ```
 Migrations run automatically on container start (`prisma migrate deploy`).
 

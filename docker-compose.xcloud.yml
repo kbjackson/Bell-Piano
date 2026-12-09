@@ -1,0 +1,36 @@
+# Bell Piano on an xCloud-managed server (VPS-03), where xCloud already runs NGINX + TLS.
+# The app listens only on localhost; xCloud's NGINX site for bell-piano.ssbmusic.com proxies to it.
+#   docker compose -f docker-compose.xcloud.yml up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bellpiano
+      POSTGRES_USER: bellpiano
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bellpiano -d bellpiano"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    image: bell-piano:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://bellpiano:${POSTGRES_PASSWORD}@db:5432/bellpiano
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/.data/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+
+volumes:
+  pgdata:
+  uploads:
