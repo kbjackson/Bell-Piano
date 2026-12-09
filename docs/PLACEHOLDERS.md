@@ -14,6 +14,7 @@
 | Pricing | `src/lib/plans.ts` | Illustrative only; Stripe price IDs via env. |
 | Recording retention policy | — | Not yet defined; deletion is manual (student delete). |
 | Contact email on signup page | `src/app/(site)/signup/page.tsx` | `hello@example.com`. |
+| ssbmusic.com landing page | `sites/ssbmusic/` | Logo (`favicon.svg`), colours in `styles.css`, coming-soon app names and blurbs, welcome quote. |
 
 ## Roadmap
 
