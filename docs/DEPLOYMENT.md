@@ -7,10 +7,10 @@
 2. In xCloud, create a site for `bell-piano.ssbmusic.com` (reverse-proxy / custom NGINX), issue its certificate, and add the contents of `docker/nginx/xcloud-site-snippet.conf` to its NGINX config.
 3. On the server:
    ```bash
-   git clone https://github.com/kbjackson/bell-piano.git /opt/bell-piano && cd /opt/bell-piano
-   cp .env.example .env   # set AUTH_SECRET, POSTGRES_PASSWORD, R2 keys; APP_PORT if 3100 is taken
+   cd /home/cresora/bell-piano   # code is rsynced here from a Mac (no GitHub creds on the server)
+   cp .env.example .env   # set AUTH_SECRET, POSTGRES_PASSWORD, R2 keys; APP_PORT (3500 on VPS-03)
    docker compose -f docker-compose.xcloud.yml up -d --build
-   curl -fs http://127.0.0.1:3100/api/health
+   curl -fs http://127.0.0.1:3500/api/health
    ```
 4. Visit https://bell-piano.ssbmusic.com.
 

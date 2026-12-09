@@ -29,7 +29,7 @@ services:
     volumes:
       - uploads:/app/.data/uploads
     ports:
-      - "127.0.0.1:${APP_PORT:-3100}:3000"
+      - "127.0.0.1:${APP_PORT:-3500}:3000"
 
 volumes:
   pgdata:
