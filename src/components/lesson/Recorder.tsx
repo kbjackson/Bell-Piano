@@ -117,7 +117,7 @@ export function Recorder({ lessonId, initial, onStatus, enabled, enablePractice 
     <div className="space-y-4">
       {!mic.stream && state === "idle" ? (
         <div className="rounded-xl bg-ink/5 p-4 text-sm dark:bg-white/5">
-          <p>Bell Piano only uses your microphone when you ask it to.</p>
+          <p>Bell Piano Academy only uses your microphone when you ask it to.</p>
           <button className="btn-primary mt-3" onClick={() => mic.enable()}>Enable microphone</button>
         </div>
       ) : (

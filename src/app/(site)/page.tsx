@@ -67,7 +67,7 @@ export default async function Landing() {
               Your musical journey <em className="text-gold">starts here.</em>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink/70 dark:text-gray-300">
-              Learn at your own pace, develop your piano skills, and discover the joy of making music. Bell Piano is a modern digital method book: guided lessons, beautiful sheet music, and a practice studio that records every attempt.
+              Learn at your own pace, develop your piano skills, and discover the joy of making music. Bell Piano Academy is a modern digital method book: guided lessons, beautiful sheet music, and a practice studio that records every attempt.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={beginHref} className="btn-primary px-7 py-3 text-base">Begin Learning</Link>
@@ -116,7 +116,7 @@ export default async function Landing() {
       <section className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
         <p className="label">A welcome from Susan Staples Bell Music Company</p>
         <blockquote className="mt-4 font-serif text-2xl leading-relaxed sm:text-3xl">
-          “Every pianist begins with a single note. Bell Piano is here to guide each step, from your very first key to your first performance, so you can practice with confidence and hear yourself grow.”
+          “Every pianist begins with a single note. Bell Piano Academy is here to guide each step, from your very first key to your first performance, so you can practice with confidence and hear yourself grow.”
         </blockquote>
         <p className="mt-3 text-xs text-ink/50 dark:text-gray-500">Placeholder welcome text — to be replaced with Susan’s approved message.</p>
       </section>
@@ -124,7 +124,7 @@ export default async function Landing() {
       {/* How it works */}
       <section className="bg-white py-16 dark:bg-night-soft">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="label">How Bell Piano works</p>
+          <p className="label">How Bell Piano Academy works</p>
           <h2 className="mt-2 font-serif text-4xl font-semibold">Nine simple steps, every lesson.</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((s, i) => (
@@ -158,7 +158,7 @@ export default async function Landing() {
       {/* Skill levels & library */}
       <section id="levels" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <p className="label">Select your skill level</p>
-        <h2 className="mt-2 font-serif text-4xl font-semibold">The Bell Piano playbook library</h2>
+        <h2 className="mt-2 font-serif text-4xl font-semibold">The Bell Piano Academy playbook library</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((l) =>
             l.level === 1 ? (

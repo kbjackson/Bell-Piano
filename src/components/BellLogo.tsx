@@ -1,10 +1,10 @@
-import logo320 from "@/assets/brand/logo-320.webp";
-import logo640 from "@/assets/brand/logo-640.webp";
+import logo400 from "@/assets/brand/logo-400.webp";
+import logo800 from "@/assets/brand/logo-800.webp";
 import seal from "@/assets/brand/seal.webp";
 
 /**
- * Bell Music Studio brand logo (supplied by Ken, Dec 2026): the Susan Staples
- * Bell Music seal plus the "Bell Music Studio" wordmark, on a transparent
+ * Bell Piano Academy brand logo (supplied by Ken, Dec 2026): the Susan Staples
+ * Bell Music seal plus the "Bell Piano Academy" wordmark, on a transparent
  * background so it reads on both the ivory (light) and night (dark) themes.
  * Imported statically so it is served from /_next/static/media/ (xCloud's
  * NGINX 404s image files under /public).
@@ -23,12 +23,12 @@ export function BellWordmark({ className = "h-12 w-auto" }: { className?: string
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={logo320.src}
-      srcSet={`${logo320.src} 320w, ${logo640.src} 640w`}
-      sizes="260px"
-      width={logo320.width}
-      height={logo320.height}
-      alt="Bell Music Studio"
+      src={logo400.src}
+      srcSet={`${logo400.src} 400w, ${logo800.src} 800w`}
+      sizes="320px"
+      width={logo400.width}
+      height={logo400.height}
+      alt="Bell Piano Academy"
       decoding="async"
       className={className}
     />

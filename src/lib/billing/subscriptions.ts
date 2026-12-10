@@ -451,7 +451,7 @@ export async function linkStripeSubscription(input: { sub: SubWithTier; stripeSu
       },
     }),
     db.subscriptionEvent.create({
-      data: { tenantId: input.sub.tenantId, subscriptionId: input.sub.id, actorUserId: input.actorUserId, type: "link_stripe", summary: `Linked to Stripe subscription ${id}${tier ? "" : " (its product isn't a Bell Piano level, so the plan was left as is)"}`, externalId: id },
+      data: { tenantId: input.sub.tenantId, subscriptionId: input.sub.id, actorUserId: input.actorUserId, type: "link_stripe", summary: `Linked to Stripe subscription ${id}${tier ? "" : " (its product isn't a Bell Piano Academy level, so the plan was left as is)"}`, externalId: id },
     }),
   ]);
   await syncEntitlementAccess(input.sub.tenantId);

@@ -10,7 +10,7 @@ let client: Stripe | null | undefined;
 export function getStripe(): Stripe | null {
   if (client !== undefined) return client;
   const key = process.env.STRIPE_SECRET_KEY?.trim();
-  client = key ? new Stripe(key, { appInfo: { name: "Bell Piano" } }) : null;
+  client = key ? new Stripe(key, { appInfo: { name: "Bell Piano Academy" } }) : null;
   return client;
 }
 

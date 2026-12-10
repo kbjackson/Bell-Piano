@@ -17,7 +17,7 @@ export async function sendMail(to: string, subject: string, text: string, html?:
       secure: Number(process.env.SMTP_PORT) === 465,
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
     });
-    await transport.sendMail({ from: process.env.EMAIL_FROM ?? "Bell Piano <no-reply@example.com>", to, subject, text, html });
+    await transport.sendMail({ from: process.env.EMAIL_FROM ?? "Bell Piano Academy <no-reply@example.com>", to, subject, text, html });
     return true;
   } catch (e) {
     console.error("sendMail failed", e);

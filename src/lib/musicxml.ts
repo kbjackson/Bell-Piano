@@ -1,5 +1,5 @@
 /**
- * Tiny compact-notation → MusicXML generator used for Bell Piano's original
+ * Tiny compact-notation → MusicXML generator used for Bell Piano Academy's original
  * demonstration exercises. Production curriculum will be uploaded as
  * publisher-authorised MusicXML / PDF / SVG instead.
  *
@@ -120,7 +120,7 @@ function noteXml(n: ParsedNote, staff: number): string {
   return dirs.join("") + n.pitches.map((p, i) => common(i > 0, p)).join("");
 }
 
-export function toMusicXml(ex: Exercise, composer = "Bell Piano demo exercise"): string {
+export function toMusicXml(ex: Exercise, composer = "Bell Piano Academy demo exercise"): string {
   const [beats, beatType] = ex.time ?? [4, 4];
   const treble = ex.treble ? parseVoice(ex.treble) : [];
   const bass = ex.bass ? parseVoice(ex.bass) : [];

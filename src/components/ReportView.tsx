@@ -9,7 +9,7 @@ export function ReportView({ r, studio, preparedBy }: { r: Awaited<ReturnType<ty
     <article className="mx-auto max-w-3xl space-y-6 bg-white p-8 text-ink print:p-0 dark:bg-night-soft dark:text-gray-100">
       <header className="flex items-start justify-between border-b border-ink/10 pb-4">
         <div>
-          <p className="label">Bell Piano progress report</p>
+          <p className="label">Bell Piano Academy progress report</p>
           <h1 className="font-serif text-4xl font-semibold">{r.student.displayName}</h1>
           <p className="text-sm text-ink/60">{studio} · {new Date().toLocaleDateString()}{preparedBy ? ` · prepared by ${preparedBy}` : ""}</p>
         </div>

@@ -42,8 +42,8 @@ export async function createInvitation(ctx: Ctx, input: { email: string; role: R
   const studio = ctx.tenant.brandName ?? ctx.tenant.name;
   const emailed = await sendMail(
     email,
-    `${ctx.user.name} invited you to Bell Piano`,
-    `Hello${input.name ? ` ${input.name}` : ""},\n\n${ctx.user.name} has invited you to join ${studio} on Bell Piano as a ${ROLE_LABEL[input.role]}.\n\nAccept your invitation: ${url}\n\nThis link expires in ${INVITE_TTL_DAYS} days.\n\n— Bell Piano, Susan Staples Bell Music Company`,
+    `${ctx.user.name} invited you to Bell Piano Academy`,
+    `Hello${input.name ? ` ${input.name}` : ""},\n\n${ctx.user.name} has invited you to join ${studio} on Bell Piano Academy as a ${ROLE_LABEL[input.role]}.\n\nAccept your invitation: ${url}\n\nThis link expires in ${INVITE_TTL_DAYS} days.\n\n— Bell Piano Academy, Susan Staples Bell Music Company`,
   );
   await audit({ action: "invitation.create", tenantId: ctx.tenant.id, actorUserId: ctx.user.id, targetType: "invitation", targetId: inv.id, metadata: { role: input.role, emailed, isMinor: !!input.isMinor } });
   return { invitation: inv, url, emailed };

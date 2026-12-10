@@ -8,7 +8,7 @@ const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "7
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: { default: "Bell Piano — Learn. Practice. Record. Master.", template: "%s · Bell Piano" },
+  title: { default: "Bell Piano Academy — Learn. Practice. Record. Master.", template: "%s · Bell Piano Academy" },
   description: "An interactive digital piano method book from Susan Staples Bell Music Company.",
   // Static imports so the icons are served from /_next/static/media/ (see BellLogo.tsx).
   icons: { icon: [{ url: favicon.src, type: "image/png", sizes: "32x32" }], apple: [{ url: appleIcon.src, sizes: "180x180" }] },
