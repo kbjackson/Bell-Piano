@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover } from "@/components/PlaybookCover";
 import { requireContext } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct } from "@/lib/curriculum";
@@ -24,10 +25,7 @@ export default async function Playbooks() {
           const pct = completionPct(progress.filter((p) => lessons.some((l) => l.id === p.lessonId)).map((p) => p.status), lessons.length);
           return (
             <Link key={b.id} href={`/playbooks/${b.slug}`} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex aspect-[3/4] flex-col justify-between p-5 text-white" style={{ background: b.coverColor }}>
-                <span className="text-xs uppercase tracking-[0.2em] text-gold-soft">{b.levelLabel}</span>
-                <span className="font-serif text-3xl font-semibold leading-tight">{b.title}</span>
-              </div>
+              <PlaybookCover slug={b.slug} title={b.title} levelLabel={b.levelLabel} coverColor={b.coverColor} />
               <div className="p-4">
                 <p className="text-sm text-ink/70 dark:text-gray-300">{b.description}</p>
                 <div className="mt-3 h-2 rounded-full bg-ink/10 dark:bg-white/10"><div className="h-2 rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>
@@ -38,10 +36,7 @@ export default async function Playbooks() {
         })}
         {libraryPlaybooks.filter((p) => !owned.has(p.slug)).map((p) => (
           <div key={p.slug} className="card overflow-hidden opacity-70">
-            <div className="flex aspect-[3/4] flex-col justify-between p-5 text-white" style={{ background: p.coverColor }}>
-              <span className="text-xs uppercase tracking-[0.2em] text-gold-soft">{p.levelLabel}</span>
-              <span className="font-serif text-3xl font-semibold leading-tight">{p.title}</span>
-            </div>
+            <PlaybookCover slug={p.slug} title={p.title} levelLabel={p.levelLabel} coverColor={p.coverColor} />
             <div className="p-4 text-sm"><p className="text-ink/70 dark:text-gray-300">{p.description}</p><p className="mt-2 text-xs text-gold">Coming soon</p></div>
           </div>
         ))}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover, hasCoverArt } from "@/components/PlaybookCover";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireContext } from "@/lib/context";
@@ -21,11 +22,11 @@ export default async function PlaybookEditor({ params, searchParams }: { params:
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end gap-4">
-        <span className="h-24 w-16 rounded-md shadow-inner" style={{ background: b.coverColor }} aria-hidden />
+        <span className="w-16 overflow-hidden rounded-md"><PlaybookCover slug={b.slug} title={b.title} coverColor={b.coverColor} size="thumb" /></span>
         <div>
           <p className="text-xs uppercase tracking-wide text-ink/50 dark:text-white/50">{b.levelLabel}</p>
           <h1 className="font-serif text-4xl font-semibold">{b.title}</h1>
-          <p className="text-xs text-ink/50 dark:text-white/50">Cover art is a placeholder colour until final artwork is supplied.</p>
+          {!hasCoverArt(b.slug) && <p className="text-xs text-ink/50 dark:text-white/50">No cover art yet; a colour placeholder is shown.</p>}
         </div>
       </div>
       <Flash sp={sp} />

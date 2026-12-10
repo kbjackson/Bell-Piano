@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover } from "@/components/PlaybookCover";
 import { requireContext, type Ctx } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct, STATUS_LABEL, DONE_STATUSES } from "@/lib/curriculum";
@@ -86,7 +87,7 @@ async function StudentDashboard({ ctx, spId }: { ctx: Ctx; spId: string }) {
               return (
                 <li key={b.id}>
                   <Link href={`/playbooks/${b.slug}`} className="flex items-center gap-4 rounded-xl p-2 hover:bg-ink/5 dark:hover:bg-white/5">
-                    <span className="h-14 w-11 shrink-0 rounded" style={{ background: b.coverColor }} />
+                    <PlaybookCover slug={b.slug} title={b.title} coverColor={b.coverColor} size="thumb" className="!w-11 shrink-0 rounded" />
                     <span className="flex-1"><span className="block font-medium">{b.title}</span><span className="mt-1 block h-2 rounded-full bg-ink/10 dark:bg-white/10"><span className="block h-2 rounded-full bg-gold" style={{ width: `${pct}%` }} /></span></span>
                     <span className="text-sm tabular-nums">{pct}%</span>
                   </Link>

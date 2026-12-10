@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover } from "@/components/PlaybookCover";
 import { getContext } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct } from "@/lib/curriculum";
@@ -24,10 +25,10 @@ const SCHEDULE = [
 ];
 
 const LEVELS = [
-  { level: 1, name: "Foundations", note: "Just starting out" },
-  { level: 2, name: "Discovery", note: "Reading and playing simple pieces" },
-  { level: 3, name: "Mastery", note: "Confident with scales and chords" },
-  { level: 4, name: "Performance", note: "Preparing for recitals" },
+  { level: 1, slug: "foundations", name: "Foundations", note: "Just starting out" },
+  { level: 2, slug: "discovery", name: "Discovery", note: "Reading and playing simple pieces" },
+  { level: 3, slug: "mastery", name: "Mastery", note: "Confident with scales and chords" },
+  { level: 4, slug: "performance", name: "Performance", note: "Preparing for recitals" },
 ];
 
 export default async function Landing() {
@@ -159,13 +160,7 @@ export default async function Landing() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((l) => (
             <Link key={l.level} href={l.level === 1 ? beginHref : "/playbooks"} className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex aspect-[3/4] flex-col justify-between bg-ink p-5 text-white" style={{ background: ["#1f2a44", "#2f4a3a", "#4a2f3a", "#3a3350"][l.level - 1] }}>
-                <span className="text-xs uppercase tracking-[0.2em] text-gold-soft">Level {l.level}</span>
-                <span>
-                  <span className="block font-serif text-sm opacity-80">Bell Piano</span>
-                  <span className="block font-serif text-3xl font-semibold">{l.name}</span>
-                </span>
-              </div>
+              <PlaybookCover slug={l.slug} title={`Bell Piano ${l.name}`} levelLabel={`Level ${l.level}`} className="transition duration-300 group-hover:scale-[1.02]" />
               <div className="p-4 text-sm">
                 <p className="text-ink/70 dark:text-gray-300">{l.note}</p>
                 <p className="mt-1 text-xs text-gold">{l.level === 1 ? "Available now" : "Coming soon"}</p>
