@@ -50,7 +50,7 @@ export function ComingSoonCard({ slug, title, levelLabel, coverColor, descriptio
   return (
     <div className="card cursor-default select-none overflow-hidden" aria-disabled="true">
       <div className="relative">
-        <PlaybookCover slug={slug} title={title} levelLabel={levelLabel} coverColor={coverColor} className="opacity-60 grayscale" />
+        <PlaybookCover slug={slug} title={title} levelLabel={levelLabel} coverColor={coverColor} className="opacity-70" />
         <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white dark:bg-black/70">Coming soon</span>
       </div>
       <div className="p-4 text-sm text-ink/50 dark:text-gray-500">

@@ -29,11 +29,11 @@ h2{font-size:clamp(2rem,3.5vw,2.6rem);margin-bottom:32px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 
 .nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid rgba(31,42,68,.08)}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;height:84px}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:100px}
 .brand{display:flex;align-items:center;text-decoration:none}
-.brand-logo{height:64px;width:auto}
-.brand-seal{display:none;width:44px;height:44px}
-.footer-logo{height:56px;width:auto;margin:0 auto 12px}
+.brand-logo{height:80px;width:auto}
+.brand-seal{display:none;width:55px;height:55px}
+.footer-logo{height:70px;width:auto;margin:0 auto 12px}
 .nav nav{display:flex;align-items:center;gap:20px;font-size:.9rem}
 .nav nav>a:not(.btn){text-decoration:none}
 
