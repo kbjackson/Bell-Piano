@@ -5,7 +5,8 @@ import { entitledPlaybooks, completionPct, STATUS_LABEL, DONE_STATUSES } from "@
 import { ROLE_LABEL } from "@/lib/roles";
 import { practiceStreak, badges } from "@/lib/stats";
 import { formatDuration } from "@/components/lesson/recording";
-import { reviewRecording, approveLesson, updateTenantSettings, setEditionStatus } from "./actions";
+import { updateTenantSettings, setEditionStatus, giveConsent } from "./actions";
+import { studentScope } from "@/lib/teaching";
 
 export const metadata = { title: "Dashboard" };
 
@@ -47,7 +48,7 @@ async function StudentDashboard({ ctx, spId }: { ctx: Ctx; spId: string }) {
     db.practiceRecording.count({ where: { studentProfileId: spId, deletedAt: null } }),
     db.practiceRecording.findMany({ where: { studentProfileId: spId, deletedAt: null }, include: { lesson: true }, orderBy: { createdAt: "desc" }, take: 5 }),
     db.teacherFeedback.findMany({ where: { tenantId: ctx.tenant.id, recording: { studentProfileId: spId } }, include: { teacher: true, recording: { include: { lesson: true } } }, orderBy: { createdAt: "desc" }, take: 5 }),
-    db.lessonAssignment.findMany({ where: { studentProfileId: spId }, include: { playbook: true, lesson: true }, orderBy: { dueAt: "asc" } }),
+    db.lessonAssignment.findMany({ where: { tenantId: ctx.tenant.id, OR: [{ studentProfileId: spId }, { classGroup: { members: { some: { studentProfileId: spId } } } }] }, include: { playbook: true, lesson: true, classGroup: true }, orderBy: { dueAt: "asc" } }),
     db.user.findUnique({ where: { id: ctx.user.id }, include: {} }),
   ]);
   const totalSeconds = progress.reduce((s, p) => s + p.practiceSeconds, 0);
@@ -64,7 +65,10 @@ async function StudentDashboard({ ctx, spId }: { ctx: Ctx; spId: string }) {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-serif text-3xl font-semibold">My practice</h2>
-        <Link href={resume} className="btn-gold px-6 py-3">Resume last lesson{lastLesson ? `: ${lastLesson.title}` : ""}</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/messages/${spId}`} className="btn-ghost px-5 py-3">Messages</Link>
+          <Link href={resume} className="btn-gold px-6 py-3">Resume last lesson{lastLesson ? `: ${lastLesson.title}` : ""}</Link>
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Practice this week" value={formatDuration(weekSeconds)} sub={`${formatDuration(totalSeconds)} total`} />
@@ -115,7 +119,7 @@ async function StudentDashboard({ ctx, spId }: { ctx: Ctx; spId: string }) {
           <div className="card p-5">
             <h3 className="font-medium">Teacher feedback</h3>
             {feedback.length === 0 ? <p className="mt-2 text-sm text-ink/50">No feedback yet.</p> : (
-              <ul className="mt-2 space-y-2 text-sm">{feedback.map((f) => <li key={f.id} className="rounded-lg bg-gold-soft/40 p-3 dark:bg-white/5"><p>{f.body}</p><p className="mt-1 text-xs text-ink/60">{f.teacher.name} · {f.recording?.lesson.title}</p></li>)}</ul>
+              <ul className="mt-2 space-y-2 text-sm">{feedback.map((f) => <li key={f.id} className="rounded-lg bg-gold-soft/40 p-3 dark:bg-white/5"><p>{f.body}</p>{f.audioKey && <audio controls preload="none" src={`/api/feedback/${f.id}/audio`} className="mt-1 h-8 w-full" />}<p className="mt-1 text-xs text-ink/60">{f.teacher.name} · {f.recording?.lesson.title}</p></li>)}</ul>
             )}
           </div>
         </div>
@@ -143,76 +147,22 @@ async function StudentDashboard({ ctx, spId }: { ctx: Ctx; spId: string }) {
 }
 
 async function TeacherDashboard({ ctx }: { ctx: Ctx }) {
-  const isAdmin = ctx.roles.includes("SCHOOL_ADMIN");
-  const tp = await db.teacherProfile.findUnique({ where: { tenantId_userId: { tenantId: ctx.tenant.id, userId: ctx.user.id } } });
-  const studentFilter = isAdmin || !tp ? { tenantId: ctx.tenant.id } : { tenantId: ctx.tenant.id, teachers: { some: { teacherProfileId: tp.id } } };
-  const [students, toReview, approvals, lessonCount] = await Promise.all([
-    db.studentProfile.findMany({ where: studentFilter, include: { progress: true, sessions: { where: { startedAt: { gte: new Date(Date.now() - 7 * 864e5) } } } }, orderBy: { displayName: "asc" } }),
-    db.practiceRecording.findMany({ where: { tenantId: ctx.tenant.id, status: "SUBMITTED", deletedAt: null, student: studentFilter }, include: { student: true, lesson: true }, orderBy: { submittedAt: "asc" } }),
-    db.studentProgress.findMany({ where: { tenantId: ctx.tenant.id, status: "TEACHER_REVIEW_REQUIRED", student: studentFilter }, include: { student: true, lesson: true } }),
-    db.lesson.count({ where: { edition: { playbook: { slug: "foundations" }, isCurrent: true } } }),
+  const scope = await studentScope(ctx);
+  const [students, toReview, approvals] = await Promise.all([
+    db.studentProfile.count({ where: scope }),
+    db.practiceRecording.count({ where: { tenantId: ctx.tenant.id, status: "SUBMITTED", deletedAt: null, student: scope } }),
+    db.studentProgress.count({ where: { tenantId: ctx.tenant.id, status: "TEACHER_REVIEW_REQUIRED", student: scope } }),
   ]);
   return (
-    <section className="space-y-6">
-      <h2 className="font-serif text-3xl font-semibold">{isAdmin ? "Studio students" : "My students"}</h2>
-      <div className="card overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wider text-ink/60 dark:text-gray-400"><tr><th className="p-4">Student</th><th className="p-4">Progress</th><th className="p-4">Practice (7 days)</th><th className="p-4">Awaiting review</th></tr></thead>
-          <tbody className="divide-y divide-ink/10 dark:divide-white/10">
-            {students.map((s) => {
-              const pct = completionPct(s.progress.map((p) => p.status), lessonCount);
-              return (
-                <tr key={s.id}>
-                  <td className="p-4 font-medium">{s.displayName}</td>
-                  <td className="p-4"><div className="flex items-center gap-2"><div className="h-2 w-32 rounded-full bg-ink/10 dark:bg-white/10"><div className="h-2 rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>{pct}%</div></td>
-                  <td className="p-4 tabular-nums">{formatDuration(s.sessions.reduce((a, x) => a + x.durationSec, 0))}</td>
-                  <td className="p-4">{toReview.filter((r) => r.studentProfileId === s.id).length}</td>
-                </tr>
-              );
-            })}
-            {students.length === 0 && <tr><td colSpan={4} className="p-4 text-ink/50">No students yet.</td></tr>}
-          </tbody>
-        </table>
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-serif text-3xl font-semibold">Teaching</h2>
+        <Link href="/teach" className="btn-primary">Open teaching tools</Link>
       </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card p-5">
-          <h3 className="font-medium">Recordings to review ({toReview.length})</h3>
-          {toReview.length === 0 ? <p className="mt-2 text-sm text-ink/50">You’re all caught up.</p> : (
-            <ul className="mt-3 space-y-4">
-              {toReview.map((r) => (
-                <li key={r.id} className="rounded-xl border border-ink/10 p-4 dark:border-white/10">
-                  <p className="text-sm font-medium">{r.student.displayName} · Lesson {r.lesson.number}: {r.lesson.title}</p>
-                  <p className="text-xs text-ink/60">Submitted {r.submittedAt?.toLocaleString()} · {formatDuration(r.durationSec)}</p>
-                  <audio controls preload="none" src={`/api/recordings/${r.id}/audio`} className="mt-2 w-full" />
-                  <form action={reviewRecording} className="mt-3 space-y-2">
-                    <input type="hidden" name="recordingId" value={r.id} />
-                    <textarea name="body" required className="input min-h-20" placeholder="Written feedback for the student…" />
-                    <div className="flex flex-wrap gap-2">
-                      <button name="decision" value="approve" className="btn-gold px-3 py-1.5">Approve lesson</button>
-                      <button name="decision" value="more" className="btn-ghost px-3 py-1.5">Request more practice</button>
-                      <button name="decision" value="comment" className="btn-ghost px-3 py-1.5">Comment only</button>
-                    </div>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="card p-5">
-          <h3 className="font-medium">Completions awaiting approval ({approvals.length})</h3>
-          {approvals.length === 0 ? <p className="mt-2 text-sm text-ink/50">Nothing waiting.</p> : (
-            <ul className="mt-3 divide-y divide-ink/10 dark:divide-white/10">
-              {approvals.map((p) => (
-                <li key={p.id} className="flex items-center justify-between py-2 text-sm">
-                  <span>{p.student.displayName} · {p.lesson.title}</span>
-                  <form action={approveLesson}><input type="hidden" name="progressId" value={p.id} /><button className="btn-gold px-3 py-1">Approve</button></form>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-6 text-xs text-ink/50">Class management, assignments and progress reports arrive in Phase 2.</p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link href="/teach/students" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students}</p></Link>
+        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p></Link>
+        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Completions to approve</p><p className="mt-1 font-serif text-3xl font-semibold">{approvals}</p></Link>
       </div>
     </section>
   );
@@ -221,20 +171,37 @@ async function TeacherDashboard({ ctx }: { ctx: Ctx }) {
 async function GuardianDashboard({ ctx }: { ctx: Ctx }) {
   const links = await db.guardianRelationship.findMany({
     where: { guardianUserId: ctx.user.id, tenantId: ctx.tenant.id },
-    include: { student: { include: { progress: { include: { lesson: true }, orderBy: { updatedAt: "desc" } }, sessions: { where: { startedAt: { gte: new Date(Date.now() - 7 * 864e5) } } } } } },
+    include: { student: { include: { progress: { include: { lesson: true }, orderBy: { updatedAt: "desc" } }, sessions: { where: { startedAt: { gte: new Date(Date.now() - 7 * 864e5) } } }, recordings: { where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 3, include: { lesson: true } } } } },
   });
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-3xl font-semibold">My children</h2>
       <div className="grid gap-4 md:grid-cols-2">
-        {links.map(({ student: s }) => (
-          <div key={s.id} className="card p-5">
-            <p className="font-medium">{s.displayName}</p>
-            <p className="text-sm text-ink/60">Practice this week: {formatDuration(s.sessions.reduce((a, x) => a + x.durationSec, 0))} · Goal {s.practiceGoalMin} min/day</p>
-            <ul className="mt-3 divide-y divide-ink/10 text-sm dark:divide-white/10">
+        {links.map(({ student: s, ...g }) => (
+          <div key={s.id} className="card space-y-3 p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-medium">{s.displayName}</p>
+                <p className="text-sm text-ink/60">Practice this week: {formatDuration(s.sessions.reduce((a, x) => a + x.durationSec, 0))} · Goal {s.practiceGoalMin} min/day</p>
+              </div>
+              <div className="flex gap-2">
+                <Link href={`/family/${s.id}`} className="btn-ghost px-3 py-1.5 text-xs">Report</Link>
+                <Link href={`/messages/${s.id}`} className="btn-ghost px-3 py-1.5 text-xs">Messages</Link>
+              </div>
+            </div>
+            {s.isMinor && !g.consentGivenAt && (
+              <form action={giveConsent} className="rounded-xl bg-gold-soft/50 p-3 text-sm dark:bg-white/5">
+                <input type="hidden" name="studentProfileId" value={s.id} />
+                <p>As {s.displayName}’s parent or guardian, you can allow Bell Piano to store practice recordings so their teacher can listen and give feedback. Recordings are private to the student, their teachers and you, and can be deleted at any time.</p>
+                <label className="mt-2 flex items-start gap-2"><input type="checkbox" name="agree" required className="mt-1" /> I am {s.displayName}’s parent or legal guardian and I give consent.</label>
+                <button className="btn-primary mt-2">Give consent</button>
+              </form>
+            )}
+            <ul className="divide-y divide-ink/10 text-sm dark:divide-white/10">
               {s.progress.slice(0, 5).map((p) => <li key={p.id} className="flex justify-between py-1.5"><span>{p.lesson.title}</span><span className="text-ink/60">{STATUS_LABEL[p.status]}</span></li>)}
               {s.progress.length === 0 && <li className="py-1.5 text-ink/50">No lessons started yet.</li>}
             </ul>
+            {s.recordings.map((r) => <div key={r.id} className="text-xs"><p className="text-ink/60">{r.lesson.title} · {r.createdAt.toLocaleDateString()}</p><audio controls preload="none" src={`/api/recordings/${r.id}/audio`} className="h-8 w-full" /></div>)}
           </div>
         ))}
         {links.length === 0 && <p className="text-sm text-ink/50">No linked students.</p>}
