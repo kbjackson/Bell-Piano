@@ -4,7 +4,7 @@
 
 A multi-tenant piano education SaaS for **Susan Staples Bell Music Company**: an interactive digital piano method book with sheet music, guided lesson instructions, in-browser practice recording, progress tracking, and teacher review.
 
-> **Status: Phase 1 (Foundation & MVP).** All sheet music, the logo, brand colours, pricing and welcome copy are **placeholders**. See [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
+> **Status: Phase 2 (teacher & curriculum tools).** All sheet music, the logo, brand colours, pricing and welcome copy are **placeholders**. See [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
 
 ## Stack
 
@@ -20,6 +20,14 @@ Next.js 15 (App Router, TypeScript) · React 19 · Tailwind CSS 4 · PostgreSQL 
 - Interactive lesson studio: sheet viewer (zoom, fit width/page, focus/full-screen), instructions popup, recorder (mic select, level meter, start/pause/resume/stop, preview, save, delete, submit, multiple attempts), metronome, practice timer, notes, teacher feedback, previous/complete/next, sequential unlocking, resume-where-you-left-off
 - Dashboards: student (progress, streaks, badges, recordings, assignments, feedback), teacher (roster, review recordings, approve/request more practice), guardian, studio admin (settings, seats, storage), curriculum (publish/unpublish), platform (tenants)
 - Private recordings (authenticated, tenant-checked streaming; presigned URLs on R2), audit log, rate limiting, security headers
+
+## What's in Phase 2
+
+- **Teach** area: student roster and invitations (email or copy link, seat-limited), classes, playbook/lesson assignments with due dates, per-student page with practice chart, approvals and teacher assignment
+- Recording review with written **and recorded spoken** feedback; approve / request more practice / comment
+- Student, class and studio reports (printable) with CSV export
+- Parent/guardian invitations, consent before a minor's recordings are saved, family report, teacher–family messages, in-app notifications
+- **Curriculum editor**: playbooks, editions (clone, publish, unpublish, archive, make current), lessons, drag-and-drop ordering, sheet music (PDF/PNG/SVG/MusicXML, content-sniffed) and reference audio uploads, student-view preview, studio access grants
 
 ## Quick start (development)
 

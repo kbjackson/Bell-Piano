@@ -5,7 +5,7 @@ import { entitledPlaybooks, completionPct, STATUS_LABEL, DONE_STATUSES } from "@
 import { ROLE_LABEL } from "@/lib/roles";
 import { practiceStreak, badges } from "@/lib/stats";
 import { formatDuration } from "@/components/lesson/recording";
-import { updateTenantSettings, setEditionStatus, giveConsent } from "./actions";
+import { updateTenantSettings, giveConsent } from "./actions";
 import { studentScope } from "@/lib/teaching";
 
 export const metadata = { title: "Dashboard" };
@@ -239,25 +239,14 @@ async function AdminPanel({ ctx }: { ctx: Ctx }) {
 }
 
 async function CurriculumPanel() {
-  const books = await db.playbook.findMany({ orderBy: [{ level: "asc" }], include: { editions: { include: { _count: { select: { lessons: true } } } } } });
+  const [books, drafts] = await Promise.all([db.playbook.count(), db.playbookEdition.count({ where: { status: "DRAFT" } })]);
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-3xl font-semibold">Curriculum</h2>
-      <div className="card divide-y divide-ink/10 dark:divide-white/10">
-        {books.map((b) => b.editions.map((e) => (
-          <div key={e.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
-            <span className="h-10 w-8 rounded" style={{ background: b.coverColor }} />
-            <span className="flex-1"><span className="block font-medium">{b.title}</span><span className="text-ink/60">{e.version} · {e._count.lessons} lessons</span></span>
-            <span className={`rounded-full px-2.5 py-1 text-xs ${e.status === "PUBLISHED" ? "bg-emerald-100 text-emerald-800" : "bg-ink/5 dark:bg-white/10"}`}>{e.status}</span>
-            <form action={setEditionStatus}>
-              <input type="hidden" name="editionId" value={e.id} />
-              <input type="hidden" name="status" value={e.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED"} />
-              <button className="btn-ghost px-3 py-1" disabled={e._count.lessons === 0}>{e.status === "PUBLISHED" ? "Unpublish" : "Publish"}</button>
-            </form>
-          </div>
-        )))}
+      <div className="card flex flex-wrap items-center gap-4 p-5 text-sm">
+        <span className="flex-1">{books} playbook{books === 1 ? "" : "s"} · {drafts} draft edition{drafts === 1 ? "" : "s"}</span>
+        <Link href="/curriculum" className="btn-primary">Open curriculum editor</Link>
       </div>
-      <p className="text-xs text-ink/50">The full curriculum editor (uploads, drag-and-drop ordering, previews and editions) arrives in Phase 2.</p>
     </section>
   );
 }

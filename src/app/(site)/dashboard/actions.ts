@@ -16,15 +16,6 @@ export async function updateTenantSettings(formData: FormData) {
   revalidatePath("/dashboard");
 }
 
-export async function setEditionStatus(formData: FormData) {
-  const ctx = await requireContext();
-  if (!can(ctx.roles, "curriculum.manage", ctx.user.isSuperAdmin)) throw new HttpError(403, "Forbidden");
-  const { editionId, status } = z.object({ editionId: z.string(), status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]) }).parse(Object.fromEntries(formData));
-  await db.playbookEdition.update({ where: { id: editionId }, data: { status, publishedAt: status === "PUBLISHED" ? new Date() : undefined } });
-  await audit({ action: "curriculum.edition_status", actorUserId: ctx.user.id, targetType: "edition", targetId: editionId, metadata: { status } });
-  revalidatePath("/dashboard");
-}
-
 /** Guardian gives (COPPA-style) consent for a minor's recordings to be stored. */
 export async function giveConsent(formData: FormData) {
   const ctx = await requireContext();

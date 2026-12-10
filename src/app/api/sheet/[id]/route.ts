@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { apiContext, apiError, HttpError } from "@/lib/context";
 import { assertLessonAccess } from "@/lib/curriculum";
 import { readObject } from "@/lib/storage";
+import { can } from "@/lib/roles";
 
 const TYPES = { PDF: "application/pdf", SVG: "image/svg+xml", PNG: "image/png", MUSICXML: "application/vnd.recordare.musicxml+xml" } as const;
 
@@ -15,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const ctx = await apiContext();
     const asset = await db.sheetMusicAsset.findUnique({ where: { id } });
     if (!asset) throw new HttpError(404, "Not found");
-    const isCurator = ctx.roles.includes("CONTENT_MANAGER") || ctx.user.isSuperAdmin;
+    const isCurator = can(ctx.roles, "curriculum.manage", ctx.user.isSuperAdmin);
     if (!isCurator) await assertLessonAccess(ctx.tenant.id, asset.lessonId);
     const headers = {
       "Content-Type": TYPES[asset.format],

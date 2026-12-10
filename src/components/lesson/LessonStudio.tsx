@@ -35,6 +35,8 @@ type Props = {
   allowPrint: boolean;
   copyright: string;
   enablePractice?: React.ReactNode;
+  /** Curriculum preview: hide student navigation (draft editions have no public URL). */
+  preview?: boolean;
 };
 
 async function post(body: object) {
@@ -195,7 +197,7 @@ export function LessonStudio(p: Props) {
       </div>
 
       {/* Lesson navigation */}
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-6">
+      {!p.preview && <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-6">
         {p.prevNumber ? <Link href={`${base}/${p.prevNumber}`} className="btn-ghost">← Previous</Link> : <Link href={`/playbooks/${p.playbook.slug}`} className="btn-ghost">← Playbook</Link>}
         {p.canPractice && (
           <button onClick={toggleComplete} className={isDone ? "btn-gold" : "btn-primary"} aria-pressed={isDone}>
@@ -203,7 +205,7 @@ export function LessonStudio(p: Props) {
           </button>
         )}
         {p.nextNumber ? <Link href={`${base}/${p.nextNumber}`} className="btn-ghost">Next lesson →</Link> : <Link href={`/playbooks/${p.playbook.slug}`} className="btn-ghost">Finish playbook →</Link>}
-      </div>
+      </div>}
       {focus && <p className="pb-4 text-center text-xs text-ink/50 dark:text-gray-500">© {new Date().getFullYear()} Susan Staples Bell Music Company. All rights reserved.</p>}
       {!focus && <p className="px-4 text-center text-xs text-ink/50 dark:text-gray-500">{p.copyright}</p>}
 

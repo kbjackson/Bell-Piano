@@ -13,4 +13,6 @@
 
 Your practice time, streak, badges and progress are on your **Dashboard**. Recordings are private: only you, your teacher/studio and linked parents can hear them.
 
-**Parents:** your dashboard shows each child's recent lessons and weekly practice time.
+Joining a studio: your teacher sends an invitation link. Open it, choose a password, and you're in. Assignments from your teacher (and your class) appear on your **Dashboard**. Use **Messages** to write to your teacher; spoken feedback from your teacher plays right under their written comments.
+
+**Parents:** open the invitation from the teacher to link your account to your child. If your child is under 13, give consent on your dashboard so their recordings can be saved and sent to the teacher. Your dashboard shows each child's recent lessons, weekly practice time and recordings, with a full **Report** and **Messages** to the teacher.

@@ -24,8 +24,19 @@ Returns `{ status, practiceSeconds }`. The lesson must belong to a published pla
 - `GET /api/recordings/:id/audio` — owner, teachers/admins in the same tenant, or a linked guardian. Streams with HTTP range support (local storage) or 302-redirects to a presigned URL valid for `SIGNED_URL_TTL_SECONDS` (R2). `Cache-Control: private, no-store`.
 
 ## Curriculum assets
-- `GET /api/sheet/:id` — sheet music asset (MusicXML, PDF, SVG, PNG) for entitled tenants (curriculum managers can preview drafts).
-- `GET /api/reference/:id` — reference performance audio.
+- `GET /api/sheet/:id` — sheet music asset (MusicXML, PDF, SVG, PNG) for entitled tenants (curriculum managers can preview drafts). SVGs are served with a no-script CSP.
+- `GET /api/reference/:id` — reference performance audio (same rules).
+
+## Teacher feedback
+- `POST /api/feedback` — teacher, studio admin or super admin who manages the student. `multipart/form-data`: `body` (≤ 4 000 chars), optional `audio` (spoken feedback, ≤ 50 MB), `recordingId`, and `decision` = `approve` | `more` | `comment`. `approve` marks the lesson Teacher Approved; `more` sets Needs More Practice. The student and linked guardians are notified.
+- `GET /api/feedback/:id/audio` — the student, linked guardians, and the student's teachers/admins.
+- `GET /api/teach/reports.csv` — CSV of the teacher's students (30-day practice minutes, days practiced, recordings, lessons completed/started, total minutes). Cells are formula-injection safe.
+
+## Curriculum editor (curriculum managers and super admins)
+- `POST /api/curriculum/assets` — `multipart/form-data`: `kind` = `sheet` | `audio`, `lessonId`, `file`, optional `title`. Sheet files are identified by their content (PDF, PNG, SVG, uncompressed MusicXML; ≤ 20 MB), not by extension; SVGs with scripts or external links are refused. Audio ≤ 50 MB.
+- `PATCH /api/curriculum/assets/:id` — `{ "dir": "up" | "down" }` reorders a sheet page.
+- `DELETE /api/curriculum/assets/:id?type=sheet|audio` — removes the asset (the stored file is deleted once nothing else references it).
+- `PUT /api/curriculum/editions/:id/order` — `{ "lessonIds": [...] }`, a permutation of the edition's lessons. Renumbers lessons 1..n and rebuilds the unlock chain.
 
 ## Tenants
 - `POST /api/tenant/switch` — `{ tenantId }`; must be one of the user's memberships.
@@ -33,5 +44,9 @@ Returns `{ status, practiceSeconds }`. The lesson must belong to a published pla
 ## Health
 - `GET /api/health` — public. `200 { ok: true }` when the database is reachable.
 
-## Server actions (dashboard)
-`reviewRecording`, `approveLesson`, `updateTenantSettings`, `setEditionStatus` in `src/app/(site)/dashboard/actions.ts` — each re-checks role permissions (`src/lib/roles.ts`) and tenant ownership server-side and writes an audit log entry.
+## Server actions
+Each re-checks role permissions (`src/lib/roles.ts`) and tenant ownership server-side and writes an audit log entry.
+- `src/app/(site)/dashboard/actions.ts` — `updateTenantSettings`, `giveConsent` (guardian).
+- `src/app/(site)/teach/actions.ts` — invitations (`inviteAction`, `revokeInvitation`), classes, assignments, `updateStudent`, `approveProgress`, `assignTeacher`.
+- `src/app/(site)/curriculum/actions.ts` — playbooks, editions (create/clone, publish, unpublish, archive, make current), lessons (add, edit, delete), `grantEntitlement` (super admin).
+- `src/app/(site)/invite/[token]` and `messages/[studentId]` — accepting invitations and sending messages.

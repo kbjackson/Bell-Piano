@@ -13,11 +13,12 @@
 | Welcome message & intro video | `src/app/(site)/page.tsx` | Placeholder quote and video slot. |
 | Pricing | `src/lib/plans.ts` | Illustrative only; Stripe price IDs via env. |
 | Recording retention policy | — | Not yet defined; deletion is manual (student delete). |
+| Invitation & notification emails | `src/lib/invitations.ts`, `src/lib/mailer.ts` | Plain placeholder wording. Sent only once SMTP settings exist; otherwise teachers copy the link. |
 | Contact email on signup page | `src/app/(site)/signup/page.tsx` | `hello@example.com`. |
 
 ## Roadmap
 
-1. **Foundation & MVP** — ✅ this release.
-2. **Teacher & curriculum management** — classes, invitations, assignments UI, audio feedback, progress reports, full curriculum editor (uploads to R2, drag-and-drop ordering, previews, editions), guardian consent flows, email (SMTP2Go), MFA (TOTP; schema fields exist).
-3. **Commercial launch** — Stripe Billing (checkout, portal, webhooks → `Subscription`/`ContentEntitlement`), promo codes, annual plans, seat enforcement, WooCommerce purchase-to-playbook activation, security testing, retention policy jobs, production deployment.
+1. **Foundation & MVP** — ✅ live.
+2. **Teacher & curriculum management** — ✅ classes, invitations, assignments, written and spoken feedback, messages, progress reports (print + CSV), full curriculum editor (uploads, drag-and-drop ordering, previews, editions, publish), guardian consent and reports, email via SMTP2Go when configured.
+3. **Commercial launch** — MFA (TOTP; schema fields exist), Stripe Billing (checkout, portal, webhooks → `Subscription`/`ContentEntitlement`), promo codes, annual plans, seat enforcement, WooCommerce purchase-to-playbook activation, security testing, retention policy jobs, production deployment.
 4. **Intelligent learning** — MIDI input, performance analytics, adaptive learning, AI practice reports.
