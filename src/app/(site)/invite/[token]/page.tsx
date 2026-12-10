@@ -61,7 +61,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
       <div className="card p-8">
         <p className="label">You’re invited</p>
         <h1 className="mt-1 font-serif text-3xl font-semibold">Join {studio}</h1>
-        <p className="mt-2 text-sm text-ink/70 dark:text-gray-300">{inv.invitedBy.name} invited <strong>{inv.email}</strong> to Bell Piano as a <strong>{ROLE_LABEL[inv.role]}</strong>{inv.student ? ` for ${inv.student.displayName}` : ""}.</p>
+        <p className="mt-2 text-sm text-ink/70 dark:text-gray-300">{inv.invitedBy.name} invited <strong>{inv.email}</strong> to Bell Piano Academy as a <strong>{ROLE_LABEL[inv.role]}</strong>{inv.student ? ` for ${inv.student.displayName}` : ""}.</p>
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {session?.user ? (
           <form action={accept} className="mt-6">
@@ -69,7 +69,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             <button className="btn-primary w-full">Accept invitation</button>
           </form>
         ) : existing ? (
-          <div className="mt-6"><p className="text-sm">You already have a Bell Piano account. Sign in to accept.</p><Link href={`/login?next=/invite/${token}`} className="btn-primary mt-3 w-full">Sign in to accept</Link></div>
+          <div className="mt-6"><p className="text-sm">You already have a Bell Piano Academy account. Sign in to accept.</p><Link href={`/login?next=/invite/${token}`} className="btn-primary mt-3 w-full">Sign in to accept</Link></div>
         ) : (
           <form action={register} className="mt-6 space-y-4">
             <label className="block text-sm">Your name<input name="name" required defaultValue={inv.role === "STUDENT" ? inv.name ?? "" : ""} className="input mt-1" /></label>

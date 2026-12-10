@@ -14,7 +14,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-ivory/85 backdrop-blur dark:border-white/10 dark:bg-night/85">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-        <Link href="/" aria-label="Bell Music Studio · Bell Piano home"><BellLogo /></Link>
+        <Link href="/" aria-label="Bell Piano Academy home"><BellLogo /></Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-3">
           {ctx ? (
             <>

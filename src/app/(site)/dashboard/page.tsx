@@ -194,7 +194,7 @@ async function GuardianDashboard({ ctx }: { ctx: Ctx }) {
             {s.isMinor && !g.consentGivenAt && (
               <form action={giveConsent} className="rounded-xl bg-gold-soft/50 p-3 text-sm dark:bg-white/5">
                 <input type="hidden" name="studentProfileId" value={s.id} />
-                <p>As {s.displayName}’s parent or guardian, you can allow Bell Piano to store practice recordings so their teacher can listen and give feedback. Recordings are private to the student, their teachers and you, and can be deleted at any time.</p>
+                <p>As {s.displayName}’s parent or guardian, you can allow Bell Piano Academy to store practice recordings so their teacher can listen and give feedback. Recordings are private to the student, their teachers and you, and can be deleted at any time.</p>
                 <label className="mt-2 flex items-start gap-2"><input type="checkbox" name="agree" required className="mt-1" /> I am {s.displayName}’s parent or legal guardian and I give consent.</label>
                 <button className="btn-primary mt-2">Give consent</button>
               </form>
@@ -232,7 +232,7 @@ async function AdminPanel({ ctx }: { ctx: Ctx }) {
       </div>
       <form action={updateTenantSettings} className="card space-y-4 p-5">
         <h3 className="font-medium">Studio settings</h3>
-        <label className="block text-sm">Studio display name (shown alongside Bell Piano)<input name="brandName" defaultValue={tenant.brandName ?? ""} className="input mt-1 max-w-md" /></label>
+        <label className="block text-sm">Studio display name (shown alongside Bell Piano Academy)<input name="brandName" defaultValue={tenant.brandName ?? ""} className="input mt-1 max-w-md" /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="requireTeacherApproval" defaultChecked={tenant.requireTeacherApproval} /> Require teacher approval before a lesson counts as completed</label>
         <button className="btn-primary">Save settings</button>
       </form>

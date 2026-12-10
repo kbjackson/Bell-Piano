@@ -35,7 +35,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <label className="block text-sm">Password<input name="password" type="password" required autoComplete="current-password" className="input mt-1" /></label>
           <button className="btn-primary w-full">Sign in</button>
         </form>
-        <p className="mt-6 text-center text-sm">New to Bell Piano? <Link href="/signup" className="text-gold underline">Start a free trial</Link></p>
+        <p className="mt-6 text-center text-sm">New to Bell Piano Academy? <Link href="/signup" className="text-gold underline">Start a free trial</Link></p>
       </div>
       {process.env.NODE_ENV !== "production" || process.env.SHOW_DEMO_ACCOUNTS === "true" ? (
         <div className="mt-6 rounded-2xl border border-dashed border-gold/50 p-4 text-xs text-ink/70 dark:text-gray-400">

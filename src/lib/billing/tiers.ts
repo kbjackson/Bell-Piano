@@ -31,7 +31,7 @@ export async function syncTierToStripe(tierId: string): Promise<{ synced: boolea
   if (!stripe) return { synced: false, tier };
 
   const productData = {
-    name: `Bell Piano · ${tier.name}`,
+    name: `Bell Piano Academy · ${tier.name}`,
     description: tier.description || undefined,
     active: tier.isActive,
     metadata: { tierId: tier.id, tierCode: tier.code },

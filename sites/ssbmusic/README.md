@@ -3,7 +3,7 @@
 Static page for **Bell Piano Apps** (Susan Staples Bell Music Company). It links to the Bell Piano app at
 https://bell-piano.ssbmusic.com and has a "Coming soon" panel for future apps.
 
-Files: `index.html`, `styles.css`, `img/` (Bell Music Studio logo, seal and favicons, copied from the app's `src/assets/brand/`). No build step.
+Files: `index.html`, `styles.css`, `img/` (Bell Piano Academy logo, seal and favicons, copied from the app's `src/assets/brand/`). No build step.
 All asset paths are relative, so you can open `index.html` straight from disk to preview it.
 
 Placeholders (see also `docs/PLACEHOLDERS.md`): the coming-soon app names and blurbs, the welcome quote, and
