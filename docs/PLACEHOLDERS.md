@@ -11,7 +11,7 @@
 | Sheet music | `prisma/data/foundations.ts` | Simple original drills. Replace with publisher-authorised SSB curriculum (PDF/SVG/PNG/MusicXML). |
 | Lesson instructions | `prisma/data/foundations.ts` | Draft text; Susan retains editorial control. |
 | Welcome message & intro video | `src/app/(site)/page.tsx` | Placeholder quote and video slot. |
-| Pricing | `src/lib/plans.ts` | Illustrative only; Stripe price IDs via env. |
+| Pricing | Admin → Subscription levels (`/admin/plans`); starting values in the `20261210080000_subscription_management` migration | Illustrative only: Individual $9.99, Family $19.99, Teacher $39.99, Studio $99.99 per month; annual = 10× monthly; School = contact us. Change them in the admin screen. |
 | Recording retention policy | — | Not yet defined; deletion is manual (student delete). |
 | Invitation & notification emails | `src/lib/invitations.ts`, `src/lib/mailer.ts` | Plain placeholder wording. Sent only once SMTP settings exist; otherwise teachers copy the link. |
 | Contact email on signup page | `src/app/(site)/signup/page.tsx` | `hello@example.com`. |

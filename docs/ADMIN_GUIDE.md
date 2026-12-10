@@ -29,5 +29,19 @@
 - **Lesson editor** — title, tempo, objective, instructions (one item per line), YouTube/Vimeo video, sheet music pages (PDF, PNG, SVG or MusicXML up to 20 MB, reorderable) and reference audio. *Preview as student* shows the lesson exactly as students see it, even for drafts.
 - **Schools with access** (platform admins) — grant or revoke a playbook for a studio. Phase 3 subscriptions will do this automatically.
 
+## Subscriptions (menu → Accounts & billing, platform admins only)
+Billing runs through Stripe when `STRIPE_SECRET_KEY` is set (a badge at the top of the admin area shows *test mode* or *live*). Without it, every action below still works and is recorded in the account's billing history, but no money moves: charges and refunds have to be handled by hand.
+
+- **Subscription levels** (`/admin/plans`) — create and edit levels: name, account type, rank (lowest to highest, decides upgrade vs downgrade), monthly and optional annual price, student seats, storage, features, and whether the level is offered, self-service and shown on the public pricing section. With Stripe connected each level becomes a Stripe Product; a price change creates a new Stripe Price and archives the old one. **Existing subscribers keep the price they're on** until their plan changes. Levels in use can't be deleted; untick *Offered* to retire one.
+- **Accounts** (`/admin/accounts`) — search by account name or member email, then open an account to:
+  - **Change level** — any level, monthly or annual, with or without proration. Moving to a teacher, studio or school level gives the plan owner (the person who signed up) the matching teaching roles. Downgrades are blocked if the account has more students than the new level allows.
+  - **Comp** — free access with an optional end date and a reason. On Stripe, billing is paused (invoices voided) until the end date. *End comp now* resumes normal billing.
+  - **Cancel and refund** — immediately or at the end of the billing period, with no refund, a full refund of the last payment, or a partial refund of any amount up to it. On Stripe the refund is issued to the customer's card. Cancelling ends the account's playbook access (at once, or at period end).
+  - **Link to Stripe** — attach an existing Stripe subscription (`sub_…`) to an account.
+  - **Billing history** — every plan change, comp, cancellation and refund, with who did it.
+
+## Customers: upgrade or downgrade (My account → My plan)
+The account owner (the person who signed up, or a studio administrator) can switch between any offered, self-service level, monthly or yearly. They see a prorated preview first: credit for unused time on the current plan, the charge for the rest of the period on the new one, and the total due now or credited. During a free trial or while comped there is no charge. Comped and cancelled accounts can't change plans themselves.
+
 ## Audit log
 Sign-ins, signups, recording uploads/submissions/deletions, completions, reviews, settings and curriculum changes are written to the `AuditLog` table.

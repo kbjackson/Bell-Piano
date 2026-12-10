@@ -22,6 +22,7 @@ export async function Header() {
               <Link href="/playbooks" className="hidden rounded-full px-3 py-1.5 hover:bg-ink/5 sm:block dark:hover:bg-white/10">My Playbooks</Link>
               {isTeacherLike(ctx) && <Link href="/teach" className="hidden rounded-full px-3 py-1.5 hover:bg-ink/5 md:block dark:hover:bg-white/10">Teach</Link>}
               {curator && <Link href="/curriculum" className="hidden rounded-full px-3 py-1.5 hover:bg-ink/5 md:block dark:hover:bg-white/10">Curriculum</Link>}
+              {ctx.user.isSuperAdmin && <Link href="/admin/accounts" className="hidden rounded-full px-3 py-1.5 hover:bg-ink/5 md:block dark:hover:bg-white/10">Admin</Link>}
               <Link href="/notifications" className="relative rounded-full p-2 hover:bg-ink/5 dark:hover:bg-white/10" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}>
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
                 {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
@@ -41,8 +42,10 @@ export async function Header() {
                   <Link href="/playbooks" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My Playbooks</Link>
                   {isTeacherLike(ctx) && <Link href="/teach" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Teaching tools</Link>}
                   {curator && <Link href="/curriculum" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Curriculum editor</Link>}
+                  {ctx.user.isSuperAdmin && <Link href="/admin/accounts" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Accounts &amp; billing</Link>}
+                  {ctx.user.isSuperAdmin && <Link href="/admin/plans" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Subscription levels</Link>}
                   <Link href="/mic-test" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Microphone setup</Link>
-                  <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My account &amp; password</Link>
+                  <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My account, plan &amp; password</Link>
                   <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
                     <button className="w-full rounded-lg px-3 py-2 text-left hover:bg-ink/5 dark:hover:bg-white/10">Sign out</button>
                   </form>
