@@ -48,6 +48,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         orderBy: { createdAt: "desc" },
       })
     : [];
+  const profile = spId ? await db.studentProfile.findUnique({ where: { id: spId } }) : null;
+  const consentNeeded = !!profile?.isMinor && !profile.guardianConsent;
   const prev = edition.lessons[idx - 1];
   const next = edition.lessons[idx + 1];
 
@@ -71,7 +73,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       completedCount={[...status.values()].filter((s) => DONE_STATUSES.includes(s)).length}
       initial={{ status: mine?.status ?? "NOT_STARTED", notes: mine?.notes ?? "", practiceSeconds: mine?.practiceSeconds ?? 0 }}
       recordings={recordings.map((r) => ({ id: r.id, createdAt: r.createdAt.toISOString(), durationSec: r.durationSec, status: r.status }))}
-      feedback={feedback.map((f) => ({ id: f.id, body: f.body, teacher: f.teacher.name, createdAt: f.createdAt.toISOString() }))}
+      feedback={feedback.map((f) => ({ id: f.id, body: f.body, teacher: f.teacher.name, createdAt: f.createdAt.toISOString(), hasAudio: !!f.audioKey }))}
+      consentNeeded={consentNeeded}
       prevNumber={prev?.number ?? null}
       nextNumber={next?.number ?? null}
       allowPrint={edition.allowPrint}

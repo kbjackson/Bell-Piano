@@ -21,6 +21,8 @@ export async function POST(req: Request) {
     const err = validateRecordingUpload(file.type, file.size);
     if (err) throw new HttpError(400, err);
     await assertLessonAccess(ctx.tenant.id, lessonId);
+    const profile = await db.studentProfile.findUniqueOrThrow({ where: { id: spId } });
+    if (profile.isMinor && !profile.guardianConsent) throw new HttpError(403, "A parent or guardian needs to give consent before recordings can be saved.");
 
     // Tenant storage quota
     const tenant = await db.tenant.findUniqueOrThrow({ where: { id: ctx.tenant.id } });

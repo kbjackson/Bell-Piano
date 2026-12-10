@@ -59,6 +59,9 @@ model Tenant {
   entitlements       ContentEntitlement[]
   notifications      Notification[]
   auditLogs          AuditLog[]
+  classes            ClassGroup[]
+  invitations        Invitation[]
+  messages           Message[]
 }
 
 model User {
@@ -86,6 +89,8 @@ model User {
   assignmentsMade LessonAssignment[]     @relation("AssignedBy")
   notifications   Notification[]
   auditLogs       AuditLog[]
+  invitationsSent Invitation[]           @relation("InvitedBy")
+  messages        Message[]
 }
 
 model TenantMembership {
@@ -122,6 +127,9 @@ model StudentProfile {
   progress    StudentProgress[]
   sessions    PracticeSession[]
   recordings  PracticeRecording[]
+  classes     ClassMembership[]
+  invitations Invitation[]
+  messages    Message[]
 
   @@unique([tenantId, userId])
   @@index([tenantId])
@@ -137,8 +145,75 @@ model TeacherProfile {
   tenant   Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user     User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
   students TeacherStudentAssignment[]
+  classes  ClassGroup[]
 
   @@unique([tenantId, userId])
+}
+
+model ClassGroup {
+  id               String   @id @default(cuid())
+  tenantId         String
+  teacherProfileId String?
+  name             String
+  description      String?
+  createdAt        DateTime @default(now())
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher     TeacherProfile?    @relation(fields: [teacherProfileId], references: [id], onDelete: SetNull)
+  members     ClassMembership[]
+  assignments LessonAssignment[]
+
+  @@index([tenantId])
+}
+
+model ClassMembership {
+  id               String @id @default(cuid())
+  classGroupId     String
+  studentProfileId String
+
+  classGroup ClassGroup     @relation(fields: [classGroupId], references: [id], onDelete: Cascade)
+  student    StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([classGroupId, studentProfileId])
+}
+
+/// Invitation to join a tenant. Only a SHA-256 hash of the token is stored.
+model Invitation {
+  id               String    @id @default(cuid())
+  tenantId         String
+  email            String
+  role             Role
+  name             String?
+  studentProfileId String? // GUARDIAN invites: which student they will be linked to
+  isMinor          Boolean   @default(false) // STUDENT invites: under 13, needs guardian consent before recording
+  invitedById      String
+  tokenHash        String    @unique
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student   StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  invitedBy User            @relation("InvitedBy", fields: [invitedById], references: [id])
+
+  @@index([tenantId, email])
+}
+
+/// Conversation about one student between the student, their teachers and authorised guardians.
+model Message {
+  id               String   @id @default(cuid())
+  tenantId         String
+  studentProfileId String
+  authorUserId     String
+  body             String   @db.Text
+  createdAt        DateTime @default(now())
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  author  User           @relation(fields: [authorUserId], references: [id])
+
+  @@index([tenantId, studentProfileId, createdAt])
 }
 
 model GuardianRelationship {
@@ -279,6 +354,8 @@ model SheetMusicAsset {
   format     SheetFormat
   title      String?
   storageKey String? // private object storage key (R2/S3)
+  mimeType   String?
+  sizeBytes  Int?
   inlineData String?     @db.Text // small assets (e.g. demo MusicXML) stored inline
   pageCount  Int         @default(1)
   sortOrder  Int         @default(0)
@@ -304,7 +381,8 @@ model ReferenceAudio {
 model LessonAssignment {
   id               String    @id @default(cuid())
   tenantId         String
-  studentProfileId String
+  studentProfileId String?
+  classGroupId     String?
   assignedById     String
   playbookId       String?
   lessonId         String?
@@ -312,11 +390,12 @@ model LessonAssignment {
   dueAt            DateTime?
   createdAt        DateTime  @default(now())
 
-  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  student    StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  assignedBy User           @relation("AssignedBy", fields: [assignedById], references: [id])
-  playbook   Playbook?      @relation(fields: [playbookId], references: [id], onDelete: Cascade)
-  lesson     Lesson?        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student    StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  classGroup ClassGroup?     @relation(fields: [classGroupId], references: [id], onDelete: Cascade)
+  assignedBy User            @relation("AssignedBy", fields: [assignedById], references: [id])
+  playbook   Playbook?       @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  lesson     Lesson?         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, studentProfileId])
 }
@@ -409,6 +488,7 @@ model TeacherFeedback {
   progressId          String?
   body                String   @db.Text
   audioKey            String?
+  audioMimeType       String?
   requestMorePractice Boolean  @default(false)
   createdAt           DateTime @default(now())
 

@@ -28,12 +28,15 @@ type Props = {
   completedCount: number;
   initial: { status: string; notes: string; practiceSeconds: number };
   recordings: SavedRecording[];
-  feedback: { id: string; body: string; teacher: string; createdAt: string }[];
+  feedback: { id: string; body: string; teacher: string; createdAt: string; hasAudio?: boolean }[];
+  consentNeeded?: boolean;
   prevNumber: number | null;
   nextNumber: number | null;
   allowPrint: boolean;
   copyright: string;
   enablePractice?: React.ReactNode;
+  /** Curriculum preview: hide student navigation (draft editions have no public URL). */
+  preview?: boolean;
 };
 
 async function post(body: object) {
@@ -161,6 +164,7 @@ export function LessonStudio(p: Props) {
           <div className="flex-1 overflow-y-auto p-4">
             {/* Recorder stays mounted (hidden) so switching tabs never interrupts a recording */}
             <div hidden={tab !== "record"}>
+              {p.consentNeeded && <p className="mb-3 rounded-xl bg-gold-soft/50 p-3 text-sm dark:bg-white/5">You can practice and listen back, but a parent or guardian needs to give consent before recordings can be saved or sent to your teacher.</p>}
               <Recorder lessonId={p.lesson.id} initial={p.recordings} enabled={p.canPractice} enablePractice={p.enablePractice} onStatus={(s) => setStatus((cur) => (cur === "NOT_STARTED" || cur === "IN_PROGRESS" || s === "SUBMITTED_FOR_REVIEW" && cur === "PRACTICED" ? s : cur))} />
               {p.lesson.referenceAudio.length > 0 && (
                 <div className="mt-6">
@@ -182,7 +186,7 @@ export function LessonStudio(p: Props) {
                 ) : (
                   <ul className="mt-2 space-y-2">
                     {p.feedback.map((f) => (
-                      <li key={f.id} className="rounded-xl bg-gold-soft/40 p-3 text-sm dark:bg-white/5"><p>{f.body}</p><p suppressHydrationWarning className="mt-1 text-xs text-ink/60 dark:text-gray-400">— {f.teacher}, {new Date(f.createdAt).toLocaleDateString()}</p></li>
+                      <li key={f.id} className="rounded-xl bg-gold-soft/40 p-3 text-sm dark:bg-white/5"><p>{f.body}</p>{f.hasAudio && <audio controls preload="none" src={`/api/feedback/${f.id}/audio`} className="mt-2 h-9 w-full" />}<p suppressHydrationWarning className="mt-1 text-xs text-ink/60 dark:text-gray-400">— {f.teacher}, {new Date(f.createdAt).toLocaleDateString()}</p></li>
                     ))}
                   </ul>
                 )}
@@ -193,7 +197,7 @@ export function LessonStudio(p: Props) {
       </div>
 
       {/* Lesson navigation */}
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-6">
+      {!p.preview && <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-6">
         {p.prevNumber ? <Link href={`${base}/${p.prevNumber}`} className="btn-ghost">← Previous</Link> : <Link href={`/playbooks/${p.playbook.slug}`} className="btn-ghost">← Playbook</Link>}
         {p.canPractice && (
           <button onClick={toggleComplete} className={isDone ? "btn-gold" : "btn-primary"} aria-pressed={isDone}>
@@ -201,7 +205,7 @@ export function LessonStudio(p: Props) {
           </button>
         )}
         {p.nextNumber ? <Link href={`${base}/${p.nextNumber}`} className="btn-ghost">Next lesson →</Link> : <Link href={`/playbooks/${p.playbook.slug}`} className="btn-ghost">Finish playbook →</Link>}
-      </div>
+      </div>}
       {focus && <p className="pb-4 text-center text-xs text-ink/50 dark:text-gray-500">© {new Date().getFullYear()} Susan Staples Bell Music Company. All rights reserved.</p>}
       {!focus && <p className="px-4 text-center text-xs text-ink/50 dark:text-gray-500">{p.copyright}</p>}
 
