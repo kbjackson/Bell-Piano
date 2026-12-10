@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover } from "@/components/PlaybookCover";
 import { db } from "@/lib/db";
 import { Flash } from "@/components/Flash";
 import { StatusBadge } from "@/components/curriculum/StatusBadge";
@@ -20,7 +21,7 @@ export default async function CurriculumHome({ searchParams }: { searchParams: P
       <div className="grid gap-4 md:grid-cols-2">
         {books.map((b) => (
           <Link key={b.id} href={`/curriculum/${b.id}`} className="card flex gap-4 p-5 transition hover:shadow-md">
-            <span className="h-20 w-14 shrink-0 rounded-md shadow-inner" style={{ background: b.coverColor }} aria-hidden />
+            <span className="w-14 shrink-0 overflow-hidden rounded-md"><PlaybookCover slug={b.slug} title={b.title} coverColor={b.coverColor} size="thumb" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-xs uppercase tracking-wide text-ink/50 dark:text-white/50">{b.levelLabel}</span>
               <span className="block font-serif text-xl font-semibold">{b.title}</span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlaybookCover, hasCoverArt } from "@/components/PlaybookCover";
 import { notFound } from "next/navigation";
 import type { LessonStatus } from "@prisma/client";
 import { requireContext, HttpError } from "@/lib/context";
@@ -27,11 +28,14 @@ export default async function PlaybookPage({ params }: { params: Promise<{ slug:
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div className="card overflow-hidden">
-        <div className="p-8 text-white" style={{ background: playbook.coverColor }}>
+        <div className="flex flex-col gap-6 p-8 text-white sm:flex-row sm:items-end" style={{ background: playbook.coverColor }}>
+          {hasCoverArt(playbook.slug) && <PlaybookCover slug={playbook.slug} title={playbook.title} className="w-36 shrink-0 rounded-xl shadow-lg ring-1 ring-white/20 sm:w-44" />}
+          <div>
           <p className="text-xs uppercase tracking-[0.2em] text-gold-soft">{playbook.levelLabel}</p>
           <h1 className="mt-2 font-serif text-5xl font-semibold">{playbook.title}</h1>
           <p className="mt-2 max-w-2xl text-white/80">{playbook.description}</p>
           <p className="mt-4 text-sm text-white/70">By {playbook.author} · Published by {playbook.publisher} · {edition.version}</p>
+          </div>
         </div>
         <div className="flex items-center gap-4 p-5">
           <div className="h-2.5 flex-1 rounded-full bg-ink/10 dark:bg-white/10"><div className="h-2.5 rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>
