@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
+import Link from "next/link";
+import { canManageBilling, currentSubscription, describeState } from "@/lib/billing/subscriptions";
 
 export const metadata = { title: "My account" };
 
@@ -16,6 +18,7 @@ const schema = z
 export default async function Account({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const ctx = await requireContext();
   const { error, ok } = await searchParams;
+  const billing = (await canManageBilling(ctx)) ? await currentSubscription(ctx.tenant.id) : null;
 
   async function changePassword(formData: FormData) {
     "use server";
@@ -38,6 +41,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <p className="label">My account</p>
       <h1 className="mt-2 font-serif text-4xl font-semibold">{ctx.user.name}</h1>
       <p className="text-sm text-ink/60 dark:text-gray-400">{ctx.user.email}</p>
+      {billing && (
+        <Link href="/account/plan" className="card mt-8 flex items-center justify-between gap-4 p-6 transition hover:shadow-md">
+          <span>
+            <span className="block text-xs uppercase tracking-wider text-ink/60 dark:text-gray-400">My plan</span>
+            <span className="block font-medium">{billing.tier.name} · {describeState(billing).label}</span>
+          </span>
+          <span className="text-sm text-gold">Upgrade or downgrade →</span>
+        </Link>
+      )}
       <div className="card mt-8 p-6">
         <h2 className="font-medium">Change password</h2>
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-200">{error}</p>}

@@ -56,6 +56,7 @@ model Tenant {
   recordings         PracticeRecording[]
   feedback           TeacherFeedback[]
   subscriptions      Subscription[]
+  subscriptionEvents SubscriptionEvent[]
   entitlements       ContentEntitlement[]
   notifications      Notification[]
   auditLogs          AuditLog[]
@@ -91,6 +92,7 @@ model User {
   auditLogs       AuditLog[]
   invitationsSent Invitation[]           @relation("InvitedBy")
   messages        Message[]
+  billingEvents   SubscriptionEvent[]
 }
 
 model TenantMembership {
@@ -502,14 +504,6 @@ model TeacherFeedback {
 
 // ---------- Commercial ----------
 
-enum PlanCode {
-  INDIVIDUAL
-  FAMILY
-  TEACHER
-  STUDIO
-  SCHOOL
-}
-
 enum SubscriptionStatus {
   TRIALING
   ACTIVE
@@ -518,24 +512,83 @@ enum SubscriptionStatus {
   INCOMPLETE
 }
 
+/// A subscription level, managed by platform admins at /admin/plans.
+/// Prices are stored in cents. Stripe prices are immutable, so a price change
+/// creates a new Stripe Price; existing subscribers keep the price they signed
+/// up at (Subscription.priceCents) until their plan is changed.
+model PlanTier {
+  id                   String     @id @default(cuid())
+  code                 String     @unique // stable key, e.g. INDIVIDUAL
+  name                 String
+  description          String?
+  kind                 TenantKind // what kind of account this level is for
+  rank                 Int        @default(0) // low → high; decides upgrade vs downgrade
+  monthlyPriceCents    Int
+  annualPriceCents     Int? // null = no annual option
+  seats                Int // student seats
+  storageLimitMb       Int        @default(2048)
+  features             String[]
+  isActive             Boolean    @default(true) // offered for new sign-ups and plan changes
+  selfServe            Boolean    @default(true) // customers may switch to it themselves
+  showOnPricing        Boolean    @default(true)
+  stripeProductId      String?
+  stripeMonthlyPriceId String?
+  stripeAnnualPriceId  String?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  subscriptions Subscription[]
+}
+
 model Subscription {
   id                     String             @id @default(cuid())
   tenantId               String
-  plan                   PlanCode
+  tierId                 String
   status                 SubscriptionStatus @default(TRIALING)
   billingProvider        String             @default("stripe")
   externalCustomerId     String?
   externalSubscriptionId String?            @unique
   seatLimit              Int
   annual                 Boolean            @default(false)
+  priceCents             Int? // what this account pays per interval (grandfathered price)
   trialEndsAt            DateTime?
+  currentPeriodStart     DateTime?
   currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  canceledAt             DateTime?
+  // Complimentary access granted by a platform admin. Active while compedAt is
+  // set and compEndsAt is null (open-ended) or in the future.
+  compedAt               DateTime?
+  compEndsAt             DateTime?
+  compNote               String?
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tier   PlanTier            @relation(fields: [tierId], references: [id])
+  events SubscriptionEvent[]
 
   @@index([tenantId])
+}
+
+/// Billing history shown to admins: plan changes, comps, cancellations, refunds.
+model SubscriptionEvent {
+  id             String   @id @default(cuid())
+  tenantId       String
+  subscriptionId String
+  actorUserId    String?
+  type           String // plan_change | comp_start | comp_end | cancel | refund | link_stripe
+  summary        String
+  amountCents    Int? // charge (+) or credit/refund (-)
+  externalId     String? // Stripe refund / invoice id
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([subscriptionId, createdAt])
 }
 
 model ContentEntitlement {

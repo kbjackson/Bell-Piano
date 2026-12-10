@@ -8,6 +8,7 @@ import { practiceStreak, badges } from "@/lib/stats";
 import { formatDuration } from "@/components/lesson/recording";
 import { updateTenantSettings, giveConsent } from "./actions";
 import { studentScope } from "@/lib/teaching";
+import { describeState } from "@/lib/billing/subscriptions";
 
 export const metadata = { title: "Dashboard" };
 
@@ -216,7 +217,7 @@ async function AdminPanel({ ctx }: { ctx: Ctx }) {
     db.tenant.findUniqueOrThrow({ where: { id: ctx.tenant.id } }),
     db.studentProfile.count({ where: { tenantId: ctx.tenant.id } }),
     db.tenantMembership.count({ where: { tenantId: ctx.tenant.id, role: "TEACHER" } }),
-    db.subscription.findFirst({ where: { tenantId: ctx.tenant.id }, orderBy: { createdAt: "desc" } }),
+    db.subscription.findFirst({ where: { tenantId: ctx.tenant.id }, include: { tier: true }, orderBy: { createdAt: "desc" } }),
     db.practiceRecording.aggregate({ where: { tenantId: ctx.tenant.id, deletedAt: null }, _sum: { sizeBytes: true } }),
   ]);
   const usedMb = ((storage._sum.sizeBytes ?? 0) / 1048576).toFixed(1);
@@ -226,7 +227,7 @@ async function AdminPanel({ ctx }: { ctx: Ctx }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Students" value={students} sub={sub ? `${sub.seatLimit} seats on plan` : undefined} />
         <Stat label="Teachers" value={teachers} />
-        <Stat label="Subscription" value={sub ? sub.plan : "None"} sub={sub ? `${sub.status}${sub.trialEndsAt ? ` · trial ends ${sub.trialEndsAt.toLocaleDateString()}` : ""}` : undefined} />
+        <Stat label="Subscription" value={sub ? sub.tier.name : "None"} sub={sub ? [describeState(sub).label, describeState(sub).detail].filter(Boolean).join(" · ") : undefined} />
         <Stat label="Recording storage" value={`${usedMb} MB`} sub={`of ${tenant.storageLimitMb} MB`} />
       </div>
       <form action={updateTenantSettings} className="card space-y-4 p-5">
@@ -253,7 +254,7 @@ async function CurriculumPanel() {
 }
 
 async function PlatformPanel() {
-  const tenants = await db.tenant.findMany({ include: { _count: { select: { memberships: true, studentProfiles: true } }, subscriptions: { take: 1, orderBy: { createdAt: "desc" } } }, orderBy: { createdAt: "asc" } });
+  const tenants = await db.tenant.findMany({ include: { _count: { select: { memberships: true, studentProfiles: true } }, subscriptions: { take: 1, include: { tier: true }, orderBy: { createdAt: "desc" } } }, orderBy: { createdAt: "asc" } });
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-3xl font-semibold">Platform tenants</h2>
@@ -262,7 +263,7 @@ async function PlatformPanel() {
           <thead className="text-xs uppercase tracking-wider text-ink/60"><tr><th className="p-4">Tenant</th><th className="p-4">Type</th><th className="p-4">Members</th><th className="p-4">Students</th><th className="p-4">Plan</th></tr></thead>
           <tbody className="divide-y divide-ink/10 dark:divide-white/10">
             {tenants.map((t) => (
-              <tr key={t.id}><td className="p-4 font-medium">{t.name}</td><td className="p-4">{t.kind}</td><td className="p-4">{t._count.memberships}</td><td className="p-4">{t._count.studentProfiles}</td><td className="p-4">{t.subscriptions[0] ? `${t.subscriptions[0].plan} (${t.subscriptions[0].status})` : "—"}</td></tr>
+              <tr key={t.id}><td className="p-4 font-medium">{t.name}</td><td className="p-4">{t.kind}</td><td className="p-4">{t._count.memberships}</td><td className="p-4">{t._count.studentProfiles}</td><td className="p-4">{t.subscriptions[0] ? <Link href={`/admin/accounts/${t.id}`} className="underline">{t.subscriptions[0].tier.name} ({describeState(t.subscriptions[0]).label})</Link> : <Link href={`/admin/accounts/${t.id}`} className="underline">—</Link>}</td></tr>
             ))}
           </tbody>
         </table>

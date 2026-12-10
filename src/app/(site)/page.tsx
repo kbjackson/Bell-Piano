@@ -4,7 +4,8 @@ import { getContext } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct } from "@/lib/curriculum";
 import { KeyboardArt } from "@/components/KeyboardArt";
-import { PLANS } from "@/lib/plans";
+import { listTiers } from "@/lib/billing/tiers";
+import { formatCents } from "@/lib/billing/money";
 
 const STEPS = [
   "Open a lesson.",
@@ -33,6 +34,7 @@ const LEVELS = [
 
 export default async function Landing() {
   const ctx = await getContext();
+  const tiers = (await listTiers({ activeOnly: true })).filter((t) => t.showOnPricing);
   let resumeHref: string | null = null;
   let overview: { title: string; pct: number; done: number; total: number } | null = null;
 
@@ -180,12 +182,12 @@ export default async function Landing() {
           <p className="label">Plans</p>
           <h2 className="mt-2 font-serif text-4xl font-semibold">For students, families, teachers and studios</h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(["INDIVIDUAL", "FAMILY", "TEACHER", "STUDIO"] as const).map((k) => (
-              <div key={k} className="card p-6">
-                <p className="font-medium">{PLANS[k].name}</p>
-                <p className="mt-2 font-serif text-4xl font-semibold">${PLANS[k].monthly}<span className="font-sans text-sm font-normal text-ink/60 dark:text-gray-400"> /mo</span></p>
+            {tiers.map((t) => (
+              <div key={t.id} className="card p-6">
+                <p className="font-medium">{t.name}</p>
+                <p className="mt-2 font-serif text-4xl font-semibold">{t.monthlyPriceCents > 0 ? formatCents(t.monthlyPriceCents) : "Contact us"}{t.monthlyPriceCents > 0 && <span className="font-sans text-sm font-normal text-ink/60 dark:text-gray-400"> /mo</span>}</p>
                 <ul className="mt-4 space-y-1.5 text-sm text-ink/70 dark:text-gray-300">
-                  {PLANS[k].features.map((f) => <li key={f}>✓ {f}</li>)}
+                  {t.features.map((f) => <li key={f}>✓ {f}</li>)}
                 </ul>
               </div>
             ))}

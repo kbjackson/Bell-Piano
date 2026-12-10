@@ -119,7 +119,7 @@ async function main() {
   if (!(await db.lessonAssignment.findFirst({ where: { studentProfileId: sp.id } }))) {
     await db.lessonAssignment.create({ data: { tenantId: studio.id, studentProfileId: sp.id, assignedById: teacher.id, playbookId: foundations.id, goal: "Complete lessons 1–5 this month", dueAt: new Date(Date.now() + 21 * 864e5) } });
   }
-  await db.subscription.upsert({ where: { externalSubscriptionId: "demo-studio" }, update: {}, create: { tenantId: studio.id, plan: "STUDIO", status: "TRIALING", seatLimit: 50, externalSubscriptionId: "demo-studio", trialEndsAt: new Date(Date.now() + 14 * 864e5) } });
+  await db.subscription.upsert({ where: { externalSubscriptionId: "demo-studio" }, update: {}, create: { tenantId: studio.id, tierId: (await db.planTier.findUniqueOrThrow({ where: { code: "STUDIO" } })).id, status: "TRIALING", seatLimit: 50, externalSubscriptionId: "demo-studio", trialEndsAt: new Date(Date.now() + 14 * 864e5) } });
 
   const soloTenant = await tenant("sam-solo", "Sam Carter", "INDIVIDUAL");
   await entitle(soloTenant.id);
