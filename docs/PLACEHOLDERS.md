@@ -4,7 +4,7 @@
 
 | Item | Where | Notes |
 | --- | --- | --- |
-| Bell Piano logo | `src/components/BellLogo.tsx`, `public/icon.svg` | Swap the SVG for the approved logo. Graphics to be supplied by Ken. |
+| ~~Logo~~ | `src/components/BellLogo.tsx`, `src/assets/brand/` | **Done (Dec 2026):** Bell Music Studio logo supplied by Ken (full logo + round seal; seal is the favicon). |
 | Brand colours & fonts | `src/app/globals.css` (`@theme`), `src/app/layout.tsx` | Navy `#1f2a44`, brass `#b08d57`, ivory are placeholders. |
 | Hero / keyboard illustration | `src/components/KeyboardArt.tsx`, `src/assets/keyboard*.webp` | ✅ Replaced with Ken's gold-trimmed keyboard graphic (Dec 2026). |
 | Playbook covers | `src/components/PlaybookCover.tsx`, `src/assets/covers/` | ✅ Ken's cover art for Foundations, Discovery, Mastery and Performance (Dec 2026). New playbooks fall back to a colour card until art is added to `PlaybookCover.tsx`. Do **not** use third-party book covers. |
@@ -15,7 +15,7 @@
 | Recording retention policy | — | Not yet defined; deletion is manual (student delete). |
 | Invitation & notification emails | `src/lib/invitations.ts`, `src/lib/mailer.ts` | Plain placeholder wording. Sent only once SMTP settings exist; otherwise teachers copy the link. |
 | Contact email on signup page | `src/app/(site)/signup/page.tsx` | `hello@example.com`. |
-| ssbmusic.com landing page | `sites/ssbmusic/` | Logo (`favicon.svg`), colours in `styles.css`, coming-soon app names and blurbs, welcome quote. |
+| ssbmusic.com landing page | `sites/ssbmusic/` | Colours in `styles.css`, coming-soon app names and blurbs, welcome quote. |
 
 ## Roadmap
 

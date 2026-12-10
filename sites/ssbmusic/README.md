@@ -3,10 +3,10 @@
 Static page for **Bell Piano Apps** (Susan Staples Bell Music Company). It links to the Bell Piano app at
 https://bell-piano.ssbmusic.com and has a "Coming soon" panel for future apps.
 
-Files: `index.html`, `styles.css`, `favicon.svg` (copy of the app's placeholder bell logo). No build step.
+Files: `index.html`, `styles.css`, `img/` (Bell Music Studio logo, seal and favicons, copied from the app's `src/assets/brand/`). No build step.
 All asset paths are relative, so you can open `index.html` straight from disk to preview it.
 
-Placeholders (see also `docs/PLACEHOLDERS.md`): the coming-soon app names and blurbs, the welcome quote, the logo, and
+Placeholders (see also `docs/PLACEHOLDERS.md`): the coming-soon app names and blurbs, the welcome quote, and
 the brand colours (same placeholder palette as the app).
 
 ## Put it live on VPS-03 (xCloud)
@@ -31,6 +31,6 @@ The root domain shows Cloudflare **error 525** because no site or certificate ex
    it created one, so `index.html` is served.
 5. Visit https://ssbmusic.com and https://www.ssbmusic.com.
 
-No NGINX customization is needed: xCloud's default static-file rules serve `.css` and `.svg` from disk, which is exactly
+No NGINX customization is needed: xCloud's default static-file rules serve `.css`, `.webp` and `.png` from disk, which is exactly
 what this site wants. This site is separate from the Bell Piano app (port 3500) and BookNow (port 3100); nothing else on
 the server changes.
