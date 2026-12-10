@@ -1,33 +1,46 @@
+import logo320 from "@/assets/brand/logo-320.webp";
+import logo640 from "@/assets/brand/logo-640.webp";
+import seal from "@/assets/brand/seal.webp";
+
 /**
- * PLACEHOLDER logo mark (bell silhouette over piano keys). Replace with the
- * approved Bell Piano logo asset when available — swap this component only.
+ * Bell Music Studio brand logo (supplied by Ken, Dec 2026): the Susan Staples
+ * Bell Music seal plus the "Bell Music Studio" wordmark, on a transparent
+ * background so it reads on both the ivory (light) and night (dark) themes.
+ * Imported statically so it is served from /_next/static/media/ (xCloud's
+ * NGINX 404s image files under /public).
  */
+
+/** Round seal only, for tight spaces (mobile header, lesson focus bar). */
 export function BellMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <circle cx="24" cy="24" r="23" className="fill-ink dark:fill-gold" />
-      <path d="M24 9c-5.5 0-9 4.3-9 10v6.5l-3 4.5h24l-3-4.5V19c0-5.7-3.5-10-9-10z" className="fill-gold dark:fill-night" />
-      <circle cx="24" cy="33.5" r="2.6" className="fill-gold dark:fill-night" />
-      <g className="fill-ivory dark:fill-night-soft">
-        <rect x="13" y="36" width="4.6" height="5" rx=".6" />
-        <rect x="18.8" y="36" width="4.6" height="5" rx=".6" />
-        <rect x="24.6" y="36" width="4.6" height="5" rx=".6" />
-        <rect x="30.4" y="36" width="4.6" height="5" rx=".6" />
-      </g>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={seal.src} width={seal.width} height={seal.height} alt="" aria-hidden="true" decoding="async" className={`shrink-0 ${className}`} />
   );
 }
 
-export function BellLogo({ subtitle }: { subtitle?: string }) {
+/** Full seal + wordmark. */
+export function BellWordmark({ className = "h-12 w-auto" }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <BellMark />
-      <span className="leading-tight">
-        <span className="block font-serif text-2xl font-semibold tracking-tight">
-          Bell Piano<sup className="ml-0.5 text-[0.55em] font-sans font-normal">™</sup>
-        </span>
-        {subtitle && <span className="block text-[11px] uppercase tracking-[0.18em] text-ink/60 dark:text-gray-400">{subtitle}</span>}
-      </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={logo320.src}
+      srcSet={`${logo320.src} 320w, ${logo640.src} 640w`}
+      sizes="180px"
+      width={logo320.width}
+      height={logo320.height}
+      alt="Bell Music Studio"
+      decoding="async"
+      className={className}
+    />
+  );
+}
+
+/** Header logo: seal on phones, full logo from the sm breakpoint up. */
+export function BellLogo() {
+  return (
+    <span className="flex items-center">
+      <BellMark className="h-11 w-11 sm:hidden" />
+      <BellWordmark className="hidden h-14 w-auto sm:block lg:h-16" />
     </span>
   );
 }

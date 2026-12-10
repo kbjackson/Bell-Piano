@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlaybookCover } from "@/components/PlaybookCover";
+import { PlaybookCover, ComingSoonCard } from "@/components/PlaybookCover";
 import { getContext } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct } from "@/lib/curriculum";
@@ -158,15 +158,19 @@ export default async function Landing() {
         <p className="label">Select your skill level</p>
         <h2 className="mt-2 font-serif text-4xl font-semibold">The Bell Piano playbook library</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {LEVELS.map((l) => (
-            <Link key={l.level} href={l.level === 1 ? beginHref : "/playbooks"} className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-              <PlaybookCover slug={l.slug} title={`Bell Piano ${l.name}`} levelLabel={`Level ${l.level}`} className="transition duration-300 group-hover:scale-[1.02]" />
-              <div className="p-4 text-sm">
-                <p className="text-ink/70 dark:text-gray-300">{l.note}</p>
-                <p className="mt-1 text-xs text-gold">{l.level === 1 ? "Available now" : "Coming soon"}</p>
-              </div>
-            </Link>
-          ))}
+          {LEVELS.map((l) =>
+            l.level === 1 ? (
+              <Link key={l.level} href={beginHref} className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
+                <PlaybookCover slug={l.slug} title={`Bell Piano ${l.name}`} levelLabel={`Level ${l.level}`} className="transition duration-300 group-hover:scale-[1.02]" />
+                <div className="p-4 text-sm">
+                  <p className="text-ink/70 dark:text-gray-300">{l.note}</p>
+                  <p className="mt-1 text-xs text-gold">Available now</p>
+                </div>
+              </Link>
+            ) : (
+              <ComingSoonCard key={l.level} slug={l.slug} title={`Bell Piano ${l.name}`} levelLabel={`Level ${l.level}`} description={l.note} />
+            ),
+          )}
         </div>
       </section>
 

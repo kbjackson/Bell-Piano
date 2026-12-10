@@ -29,9 +29,11 @@ h2{font-size:clamp(2rem,3.5vw,2.6rem);margin-bottom:32px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 
 .nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid rgba(31,42,68,.08)}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:1.4rem;font-weight:600}
-.brand small{font-family:var(--sans);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-left:4px}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:84px}
+.brand{display:flex;align-items:center;text-decoration:none}
+.brand-logo{height:64px;width:auto}
+.brand-seal{display:none;width:44px;height:44px}
+.footer-logo{height:56px;width:auto;margin:0 auto 12px}
 .nav nav{display:flex;align-items:center;gap:20px;font-size:.9rem}
 .nav nav>a:not(.btn){text-decoration:none}
 
@@ -81,5 +83,9 @@ footer p{margin:4px 0}
   .featured-body{padding:28px}
   .soon-grid{grid-template-columns:1fr}
   .nav nav>a:not(.btn){display:none}
+}
+@media (max-width:480px){
+  .brand-logo{display:none}
+  .brand-seal{display:block}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

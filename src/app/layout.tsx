@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
+import favicon from "@/assets/brand/favicon-32.png";
+import appleIcon from "@/assets/brand/apple-touch-icon.png";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-cormorant" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -8,7 +10,8 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: { default: "Bell Piano — Learn. Practice. Record. Master.", template: "%s · Bell Piano" },
   description: "An interactive digital piano method book from Susan Staples Bell Music Company.",
-  icons: { icon: "/icon.svg" },
+  // Static imports so the icons are served from /_next/static/media/ (see BellLogo.tsx).
+  icons: { icon: [{ url: favicon.src, type: "image/png", sizes: "32x32" }], apple: [{ url: appleIcon.src, sizes: "180x180" }] },
 };
 export const viewport: Viewport = { themeColor: "#1f2a44" };
 

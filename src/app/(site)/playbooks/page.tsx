@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlaybookCover } from "@/components/PlaybookCover";
+import { PlaybookCover, ComingSoonCard } from "@/components/PlaybookCover";
 import { requireContext } from "@/lib/context";
 import { db } from "@/lib/db";
 import { entitledPlaybooks, completionPct } from "@/lib/curriculum";
@@ -35,10 +35,7 @@ export default async function Playbooks() {
           );
         })}
         {libraryPlaybooks.filter((p) => !owned.has(p.slug)).map((p) => (
-          <div key={p.slug} className="card overflow-hidden opacity-70">
-            <PlaybookCover slug={p.slug} title={p.title} levelLabel={p.levelLabel} coverColor={p.coverColor} />
-            <div className="p-4 text-sm"><p className="text-ink/70 dark:text-gray-300">{p.description}</p><p className="mt-2 text-xs text-gold">Coming soon</p></div>
-          </div>
+          <ComingSoonCard key={p.slug} slug={p.slug} title={p.title} levelLabel={p.levelLabel} coverColor={p.coverColor} description={p.description} />
         ))}
       </div>
     </div>
