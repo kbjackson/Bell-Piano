@@ -25,7 +25,7 @@ export function BellWordmark({ className = "h-12 w-auto" }: { className?: string
     <img
       src={logo320.src}
       srcSet={`${logo320.src} 320w, ${logo640.src} 640w`}
-      sizes="225px"
+      sizes="260px"
       width={logo320.width}
       height={logo320.height}
       alt="Bell Music Studio"
@@ -39,8 +39,8 @@ export function BellWordmark({ className = "h-12 w-auto" }: { className?: string
 export function BellLogo() {
   return (
     <span className="flex items-center">
-      <BellMark className="h-14 w-14 sm:hidden" />
-      <BellWordmark className="hidden h-[70px] w-auto sm:block lg:h-20" />
+      <BellMark className="h-16 w-16 sm:hidden" />
+      <BellWordmark className="hidden h-20 w-auto sm:block lg:h-[92px]" />
     </span>
   );
 }
