@@ -6,6 +6,7 @@ import { signOut } from "@/lib/auth";
 import { TenantSwitcher } from "./TenantSwitcher";
 import { isTeacherLike } from "@/lib/teaching";
 import { db } from "@/lib/db";
+import { Avatar } from "./Avatar";
 
 export async function Header() {
   const ctx = await getContext();
@@ -31,9 +32,7 @@ export async function Header() {
               <ThemeToggle />
               <details className="relative">
                 <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-ink/10 bg-white px-2 py-1 dark:border-white/10 dark:bg-night-soft">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-xs font-semibold text-white dark:bg-gold dark:text-night">
-                    {ctx.user.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
-                  </span>
+                  <Avatar userId={ctx.user.id} name={ctx.user.name} updatedAt={ctx.user.avatarUpdatedAt} size={28} />
                   <span className="hidden pr-1 sm:inline">{ctx.user.name}</span>
                 </summary>
                 <div className="card absolute right-0 mt-2 w-60 p-2 text-sm">
@@ -45,7 +44,9 @@ export async function Header() {
                   {ctx.user.isSuperAdmin && <Link href="/admin/accounts" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Accounts &amp; billing</Link>}
                   {ctx.user.isSuperAdmin && <Link href="/admin/plans" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Subscription levels</Link>}
                   <Link href="/mic-test" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Microphone setup</Link>
-                  <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My account, plan &amp; password</Link>
+                  <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">My profile</Link>
+                  <Link href="/account/billing" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Billing &amp; plan</Link>
+                  <Link href="/account/security" className="block rounded-lg px-3 py-2 hover:bg-ink/5 dark:hover:bg-white/10">Password &amp; security</Link>
                   <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
                     <button className="w-full rounded-lg px-3 py-2 text-left hover:bg-ink/5 dark:hover:bg-white/10">Sign out</button>
                   </form>

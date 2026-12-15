@@ -17,8 +17,8 @@ export default async function MyPlan({ searchParams }: { searchParams: Promise<{
   const sub = await currentSubscription(ctx.tenant.id);
   if (!sub) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="font-serif text-4xl font-semibold">My plan</h1>
+      <div>
+        <h2 className="font-serif text-3xl font-semibold">My plan</h2>
         <p className="mt-4 text-sm">This account doesn&apos;t have a subscription. Please contact us.</p>
       </div>
     );
@@ -42,11 +42,8 @@ export default async function MyPlan({ searchParams }: { searchParams: Promise<{
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-12">
-      <div>
-        <p className="label"><Link href="/account" className="hover:underline">My account</Link></p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold">My plan</h1>
-      </div>
+    <div className="space-y-8">
+      <h2 className="font-serif text-3xl font-semibold">My plan</h2>
       <Flash sp={sp} />
       <div className="card flex flex-wrap items-center gap-6 p-6">
         <div className="flex-1">
