@@ -1,3 +1,4 @@
+import { isUnder18 } from "@/lib/profile";
 import Link from "next/link";
 import { PlaybookCover } from "@/components/PlaybookCover";
 import { requireContext, type Ctx } from "@/lib/context";
@@ -173,7 +174,7 @@ async function TeacherDashboard({ ctx }: { ctx: Ctx }) {
 async function GuardianDashboard({ ctx }: { ctx: Ctx }) {
   const links = await db.guardianRelationship.findMany({
     where: { guardianUserId: ctx.user.id, tenantId: ctx.tenant.id },
-    include: { student: { include: { progress: { include: { lesson: true }, orderBy: { updatedAt: "desc" } }, sessions: { where: { startedAt: { gte: new Date(Date.now() - 7 * 864e5) } } }, recordings: { where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 3, include: { lesson: true } } } } },
+    include: { student: { include: { user: { select: { dateOfBirth: true } }, progress: { include: { lesson: true }, orderBy: { updatedAt: "desc" } }, sessions: { where: { startedAt: { gte: new Date(Date.now() - 7 * 864e5) } } }, recordings: { where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 3, include: { lesson: true } } } } },
   });
   return (
     <section className="space-y-4">
@@ -191,12 +192,12 @@ async function GuardianDashboard({ ctx }: { ctx: Ctx }) {
                 <Link href={`/messages/${s.id}`} className="btn-ghost px-3 py-1.5 text-xs">Messages</Link>
               </div>
             </div>
-            {s.isMinor && !g.consentGivenAt && (
+            {isUnder18({ dateOfBirth: s.user?.dateOfBirth ?? null, anyMinorProfile: s.isMinor }) && !g.consentGivenAt && (
               <form action={giveConsent} className="rounded-xl bg-gold-soft/50 p-3 text-sm dark:bg-white/5">
                 <input type="hidden" name="studentProfileId" value={s.id} />
-                <p>As {s.displayName}’s parent or guardian, you can allow Bell Piano Academy to store practice recordings so their teacher can listen and give feedback. Recordings are private to the student, their teachers and you, and can be deleted at any time.</p>
-                <label className="mt-2 flex items-start gap-2"><input type="checkbox" name="agree" required className="mt-1" /> I am {s.displayName}’s parent or legal guardian and I give consent.</label>
-                <button className="btn-primary mt-2">Give consent</button>
+                <p>{s.displayName} is under 18. As their parent or guardian, please approve their Bell Piano Academy account, including storing practice recordings so their teacher can listen and give feedback. Recordings are private to the student, their teachers and you, and can be deleted at any time.</p>
+                <label className="mt-2 flex items-start gap-2"><input type="checkbox" name="agree" required className="mt-1" /> I am {s.displayName}’s parent or legal guardian and I approve.</label>
+                <button className="btn-primary mt-2">Approve</button>
               </form>
             )}
             <ul className="divide-y divide-ink/10 text-sm dark:divide-white/10">

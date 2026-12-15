@@ -57,6 +57,7 @@ model Tenant {
   feedback           TeacherFeedback[]
   subscriptions      Subscription[]
   subscriptionEvents SubscriptionEvent[]
+  billingProfile     BillingProfile?
   entitlements       ContentEntitlement[]
   notifications      Notification[]
   auditLogs          AuditLog[]
@@ -78,9 +79,17 @@ model User {
   lastTenantId  String?
   lastLessonId  String?
   lastOpenedAt  DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  deletedAt     DateTime?
+  // Profile
+  avatarKey       String? // private storage key of the profile photo
+  avatarMimeType  String?
+  avatarUpdatedAt DateTime? // also used to bust the browser cache
+  expertiseLevel  ExpertiseLevel?
+  dateOfBirth     DateTime?       @db.Date // optional; under 18 shows parental approval on the profile
+  headline        String? // e.g. "Piano teacher, Nashville"
+  bio             String?         @db.Text
+  createdAt       DateTime        @default(now()) // "Member since"
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
 
   memberships     TenantMembership[]
   studentProfiles StudentProfile[]
@@ -93,6 +102,38 @@ model User {
   invitationsSent Invitation[]           @relation("InvitedBy")
   messages        Message[]
   billingEvents   SubscriptionEvent[]
+  credentials     UserCredential[]
+}
+
+enum ExpertiseLevel {
+  BEGINNER
+  EARLY_INTERMEDIATE
+  INTERMEDIATE
+  ADVANCED
+  PROFESSIONAL
+}
+
+enum CredentialKind {
+  CERTIFICATION
+  DEGREE
+  DIPLOMA
+  COURSEWORK
+}
+
+/// A certification, degree or other higher-learning credential on a user's profile.
+model UserCredential {
+  id          String         @id @default(cuid())
+  userId      String
+  kind        CredentialKind
+  title       String // e.g. "Bachelor of Music, Piano Performance" or "NCTM"
+  institution String? // e.g. "Belmont University" or "Music Teachers National Association"
+  year        Int?
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model TenantMembership {
@@ -589,6 +630,39 @@ model SubscriptionEvent {
   actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([subscriptionId, createdAt])
+}
+
+/// Who pays for an account and how. One per tenant (billing is per account, like
+/// Subscription). Card details are NEVER stored here: when Stripe is connected
+/// the card is collected by Stripe Elements and only Stripe's ids plus display
+/// fields (brand, last 4, expiry) are copied back from Stripe.
+model BillingProfile {
+  id                     String    @id @default(cuid())
+  tenantId               String    @unique
+  billingName            String?
+  billingEmail           String?
+  phone                  String?
+  addressLine1           String?
+  addressLine2           String?
+  city                   String?
+  region                 String? // state / province
+  postalCode             String?
+  country                String    @default("US") // ISO 3166-1 alpha-2
+  taxId                  String? // optional, for schools / businesses
+  // Filled in from Stripe once it is connected
+  stripeCustomerId       String?   @unique
+  defaultPaymentMethodId String? // pm_...
+  paymentMethodType      String? // card | us_bank_account | ...
+  cardBrand              String? // visa, mastercard, ...
+  cardLast4              String?
+  cardExpMonth           Int?
+  cardExpYear            Int?
+  paymentMethodUpdatedAt DateTime?
+  updatedById            String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
 model ContentEntitlement {

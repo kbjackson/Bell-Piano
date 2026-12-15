@@ -11,9 +11,12 @@ import { ROLE_LABEL } from "./roles";
 export const INVITE_TTL_DAYS = 14;
 
 export async function createInvitation(ctx: Ctx, input: { email: string; role: Role; name?: string; studentProfileId?: string; isMinor?: boolean }) {
-  if (!invitableRoles(ctx).includes(input.role)) throw new HttpError(403, "You can't invite that role");
+  // A student may invite their own parent or guardian (e.g. from their profile).
+  const selfGuardian = input.role === "GUARDIAN" && !!ctx.studentProfileId && input.studentProfileId === ctx.studentProfileId;
+  if (!selfGuardian && !invitableRoles(ctx).includes(input.role)) throw new HttpError(403, "You can't invite that role");
   const email = input.email.toLowerCase().trim();
-  if (input.role === "GUARDIAN") {
+  if (selfGuardian && email === ctx.user.email.toLowerCase()) throw new HttpError(400, "Enter your parent or guardian's email, not your own.");
+  if (input.role === "GUARDIAN" && !selfGuardian) {
     if (!input.studentProfileId) throw new HttpError(400, "Choose the student this guardian is for");
     await assertManagesStudent(ctx, input.studentProfileId);
   }

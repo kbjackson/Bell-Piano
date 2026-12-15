@@ -13,7 +13,7 @@ import { HttpError } from "./errors";
 export const TENANT_COOKIE = "bp_tenant";
 
 export type Ctx = {
-  user: { id: string; name: string; email: string; isSuperAdmin: boolean };
+  user: { id: string; name: string; email: string; isSuperAdmin: boolean; avatarUpdatedAt: Date | null };
   tenant: { id: string; name: string; slug: string; kind: string; brandName: string | null; requireTeacherApproval: boolean };
   roles: Role[];
   tenants: { id: string; name: string }[];
@@ -44,7 +44,7 @@ export async function getContext(): Promise<Ctx | null> {
     : null;
 
   return {
-    user: { id: user.id, name: user.name, email: user.email, isSuperAdmin: user.isSuperAdmin },
+    user: { id: user.id, name: user.name, email: user.email, isSuperAdmin: user.isSuperAdmin, avatarUpdatedAt: user.avatarKey ? user.avatarUpdatedAt : null },
     tenant: {
       id: tenant.id,
       name: tenant.name,
