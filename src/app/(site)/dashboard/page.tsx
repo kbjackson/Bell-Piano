@@ -34,9 +34,9 @@ export default async function Dashboard() {
 
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="card p-5">
-      <p className="text-xs uppercase tracking-wider text-ink/60 dark:text-gray-400">{label}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold">{value}</p>
+    <div className="card stat-card p-5">
+      <p className="stat-label">{label}</p>
+      <p className="font-serif font-semibold">{value}</p>
       {sub && <p className="text-xs text-ink/50 dark:text-gray-500">{sub}</p>}
     </div>
   );
@@ -163,9 +163,9 @@ async function TeacherDashboard({ ctx }: { ctx: Ctx }) {
         <Link href="/teach" className="btn-primary">Open teaching tools</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Link href="/teach/students" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students}</p></Link>
-        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p></Link>
-        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Completions to approve</p><p className="mt-1 font-serif text-3xl font-semibold">{approvals}</p></Link>
+        <Link href="/teach/students" className="card stat-card p-5"><p className="stat-label">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students}</p></Link>
+        <Link href="/teach/review" className="card stat-card p-5"><p className="stat-label">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p></Link>
+        <Link href="/teach/review" className="card stat-card p-5"><p className="stat-label">Completions to approve</p><p className="mt-1 font-serif text-3xl font-semibold">{approvals}</p></Link>
       </div>
     </section>
   );

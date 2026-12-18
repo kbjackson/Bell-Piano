@@ -19,15 +19,58 @@
 html { scroll-behavior: smooth; }
 body {
   @apply bg-ivory text-ink font-sans antialiased dark:bg-night dark:text-gray-100;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
 }
+/* Soft brass glow at the top of every page for depth (purely decorative). */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 100% at 85% 0%, rgb(176 141 87 / 0.10), transparent 70%),
+              radial-gradient(50% 80% at 5% 0%, rgb(31 42 68 / 0.05), transparent 70%);
+}
+.dark body::before {
+  background: radial-gradient(60% 100% at 85% 0%, rgb(176 141 87 / 0.10), transparent 70%),
+              radial-gradient(50% 80% at 5% 0%, rgb(80 100 160 / 0.10), transparent 70%);
+}
+::selection { background: rgb(176 141 87 / 0.28); }
+h1, h2, h3 { letter-spacing: -0.01em; }
+:focus-visible { outline-color: var(--color-gold); }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn bg-ink text-white hover:bg-ink-soft dark:bg-gold dark:text-night dark:hover:bg-gold-soft; }
-@utility btn-gold { @apply btn bg-gold text-white hover:brightness-110; }
-@utility btn-ghost { @apply btn border border-ink/15 bg-white/60 text-ink hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-gray-100 dark:hover:bg-white/10; }
-@utility card { @apply rounded-2xl border border-ink/10 bg-white shadow-sm dark:border-white/10 dark:bg-night-soft; }
-@utility input { @apply w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 dark:border-white/15 dark:bg-night dark:text-gray-100; }
-@utility label { @apply text-xs font-semibold uppercase tracking-[0.14em] text-gold; }
+/* Buttons */
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-[0.01em] transition duration-200 ease-out select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 dark:focus-visible:ring-offset-night; }
+@utility btn-primary { @apply btn bg-gradient-to-b from-ink-soft to-ink text-white shadow-[0_1px_0_0_rgb(255_255_255/0.12)_inset,0_6px_16px_-6px_rgb(31_42_68/0.55)] hover:-translate-y-px hover:shadow-[0_1px_0_0_rgb(255_255_255/0.12)_inset,0_10px_22px_-8px_rgb(31_42_68/0.6)] dark:from-gold-soft dark:to-gold dark:text-night dark:shadow-[0_6px_18px_-8px_rgb(176_141_87/0.6)]; }
+@utility btn-gold { @apply btn bg-gradient-to-b from-[#c4a26c] to-gold text-white shadow-[0_1px_0_0_rgb(255_255_255/0.25)_inset,0_6px_16px_-6px_rgb(176_141_87/0.7)] hover:-translate-y-px hover:brightness-105; }
+@utility btn-ghost { @apply btn border border-ink/12 bg-white/70 text-ink shadow-[0_1px_2px_rgb(31_42_68/0.06)] backdrop-blur hover:border-ink/25 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-gray-100 dark:hover:border-white/30 dark:hover:bg-white/10; }
+
+/* Surfaces */
+@utility card { @apply rounded-2xl border border-ink/[0.07] bg-white shadow-[0_1px_2px_rgb(31_42_68/0.04),0_8px_24px_-12px_rgb(31_42_68/0.12)] dark:border-white/10 dark:bg-night-soft dark:shadow-[0_1px_2px_rgb(0_0_0/0.3),0_12px_28px_-14px_rgb(0_0_0/0.6)]; }
+/* Linked cards lift gently on hover. */
+a.card { @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-[0_2px_4px_rgb(31_42_68/0.05),0_18px_36px_-16px_rgb(31_42_68/0.25)]; }
+
+/* KPI / stat tiles: brass accent line and a larger figure. */
+.stat-card { position: relative; overflow: hidden; }
+.stat-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, rgb(176 141 87 / 0.85), var(--color-gold-soft), transparent); }
+.stat-card > .font-serif { margin-top: 0.5rem; font-size: 2.25rem; line-height: 1; }
+.stat-card > .font-serif + p { margin-top: 0.5rem; }
+@utility stat-label { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55 dark:text-gray-400; }
+
+/* Forms */
+@utility input { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_2px_rgb(31_42_68/0.05)] transition placeholder:text-ink/35 hover:border-ink/25 focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/15 dark:border-white/15 dark:bg-night dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:border-white/25; }
+@utility label { @apply text-xs font-semibold uppercase tracking-[0.16em] text-gold; }
+
+/* Card section titles use the display serif for a more editorial feel. */
+.card h2.font-medium { font-family: var(--font-serif); font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; }
+
+/* Tables inside cards get a quiet header band and row hover. */
+.card table thead { @apply bg-ivory/70 dark:bg-white/[0.03]; }
+.card table tbody tr { @apply transition-colors hover:bg-ivory/60 dark:hover:bg-white/[0.03]; }
+
+/* Progress-bar fills (bg-gold inside a track) get a subtle brass gradient. */
+[role="progressbar"] > .bg-gold, .rounded-full > .bg-gold.rounded-full, .rounded-full > span.bg-gold { background-image: linear-gradient(90deg, #c9a874, #b08d57); }
+
+/* Thin, unobtrusive scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgb(31 42 68 / 0.25) transparent; }
+.dark * { scrollbar-color: rgb(255 255 255 / 0.2) transparent; }
 
 /* Sheet music always renders on a high-contrast white page, even in dark mode. */
 .sheet-surface { background: #fff; color: #000; }

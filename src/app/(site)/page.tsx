@@ -60,10 +60,15 @@ export default async function Landing() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden">
+        {/* Decorative: faint music-staff lines and a brass glow behind the hero. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-gold/15 blur-3xl dark:bg-gold/10" />
+          <div className="absolute inset-x-0 top-1/2 h-24 -translate-y-1/2 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_19px,rgb(31_42_68/0.06)_19px,rgb(31_42_68/0.06)_20px)] [mask-image:linear-gradient(90deg,transparent,black_20%,black_80%,transparent)] dark:bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_19px,rgb(255_255_255/0.05)_19px,rgb(255_255_255/0.05)_20px)]" />
+        </div>
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <div className="animate-fade-up">
             <p className="label">Susan Staples Bell Music Company presents</p>
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.05] sm:text-6xl">
+            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
               Your musical journey <em className="text-gold">starts here.</em>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink/70 dark:text-gray-300">
@@ -73,18 +78,18 @@ export default async function Landing() {
               <Link href={beginHref} className="btn-primary px-7 py-3 text-base">Begin Learning</Link>
               <Link href={resumeHref ?? "/login"} className="btn-ghost px-7 py-3 text-base">Resume Practice</Link>
             </div>
-            <div className="mt-4 flex flex-wrap gap-4 text-sm">
-              <a href="#levels" className="underline decoration-gold underline-offset-4">Select your skill level</a>
-              <Link href="/playbooks" className="underline decoration-gold underline-offset-4">My Playbooks</Link>
-              <Link href="/mic-test" className="underline decoration-gold underline-offset-4">Microphone setup &amp; test</Link>
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink/70 dark:text-gray-300">
+              <a href="#levels" className="underline decoration-gold/60 decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-gold dark:hover:text-white">Select your skill level</a>
+              <Link href="/playbooks" className="underline decoration-gold/60 decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-gold dark:hover:text-white">My Playbooks</Link>
+              <Link href="/mic-test" className="underline decoration-gold/60 decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-gold dark:hover:text-white">Microphone setup &amp; test</Link>
             </div>
           </div>
           <div className="animate-fade-up [animation-delay:150ms]">
-            <div className="card relative p-6">
+            <div className="card relative p-6 ring-1 ring-gold/20 shadow-[0_30px_60px_-30px_rgb(31_42_68/0.45)]">
               <KeyboardArt className="w-full" />
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 {[["Learn", "Guided lessons"], ["Practice", "Record and listen"], ["Master", "Track your progress"]].map(([t, s]) => (
-                  <div key={t} className="rounded-xl bg-ivory p-3 dark:bg-night">
+                  <div key={t} className="rounded-xl border border-gold/20 bg-gradient-to-b from-ivory to-gold-soft/30 p-3 dark:border-white/10 dark:from-night dark:to-night">
                     <p className="font-serif text-xl font-semibold">{t}</p>
                     <p className="text-xs text-ink/60 dark:text-gray-400">{s}</p>
                   </div>
@@ -115,22 +120,23 @@ export default async function Landing() {
       {/* Welcome */}
       <section className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
         <p className="label">A welcome from Susan Staples Bell Music Company</p>
-        <blockquote className="mt-4 font-serif text-2xl leading-relaxed sm:text-3xl">
+        <div aria-hidden="true" className="mx-auto mt-5 flex items-center justify-center gap-3 text-gold"><span className="h-px w-16 bg-gradient-to-r from-transparent to-gold/60" /><span className="font-serif text-4xl leading-none">&ldquo;</span><span className="h-px w-16 bg-gradient-to-l from-transparent to-gold/60" /></div>
+        <blockquote className="mt-2 font-serif text-2xl leading-relaxed sm:text-3xl">
           “Every pianist begins with a single note. Bell Piano Academy is here to guide each step, from your very first key to your first performance, so you can practice with confidence and hear yourself grow.”
         </blockquote>
         <p className="mt-3 text-xs text-ink/50 dark:text-gray-500">Placeholder welcome text — to be replaced with Susan’s approved message.</p>
       </section>
 
       {/* How it works */}
-      <section className="bg-white py-16 dark:bg-night-soft">
+      <section className="border-y border-ink/[0.06] bg-white py-20 dark:border-white/5 dark:bg-night-soft">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="label">How Bell Piano Academy works</p>
           <h2 className="mt-2 font-serif text-4xl font-semibold">Nine simple steps, every lesson.</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s} className="flex items-start gap-4 rounded-2xl border border-ink/10 p-5 dark:border-white/10">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-serif text-lg text-white dark:bg-gold dark:text-night">{i + 1}</span>
-                <span className="pt-1.5">{s}</span>
+              <li key={s} className="group flex items-center gap-4 rounded-2xl border border-ink/[0.08] bg-ivory/40 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-white hover:shadow-[0_14px_30px_-18px_rgb(31_42_68/0.3)] dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-white/[0.04]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-ink-soft to-ink font-serif text-lg font-semibold text-white ring-4 ring-gold/15 transition group-hover:ring-gold/30 dark:from-gold-soft dark:to-gold dark:text-night">{i + 1}</span>
+                <span className="font-medium text-ink/85 dark:text-gray-200">{s}</span>
               </li>
             ))}
           </ol>
@@ -146,7 +152,8 @@ export default async function Landing() {
             </div>
             <div className="card flex flex-col p-6">
               <p className="label">Introductory video</p>
-              <div className="mt-4 grid flex-1 place-items-center rounded-xl bg-ink/5 p-10 text-center text-sm text-ink/60 dark:bg-white/5 dark:text-gray-400">
+              <div className="mt-4 grid flex-1 place-items-center gap-3 rounded-xl bg-gradient-to-br from-ink to-ink-soft p-10 text-center text-sm text-white/75 dark:from-night dark:to-night-soft">
+                <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-white/10 ring-1 ring-white/25"><svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6 text-gold-soft" fill="currentColor"><path d="M8 5.5v13a.75.75 0 0 0 1.14.64l10.4-6.5a.75.75 0 0 0 0-1.28L9.14 4.86A.75.75 0 0 0 8 5.5Z" /></svg></span>
                 An optional welcome video from Susan will appear here.
               </div>
               <Link href="/mic-test" className="btn-ghost mt-4 self-start">Set up and test your microphone</Link>
@@ -156,17 +163,17 @@ export default async function Landing() {
       </section>
 
       {/* Skill levels & library */}
-      <section id="levels" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section id="levels" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-20 sm:px-6">
         <p className="label">Select your skill level</p>
         <h2 className="mt-2 font-serif text-4xl font-semibold">The Bell Piano Academy playbook library</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((l) =>
             l.level === 1 ? (
-              <Link key={l.level} href={beginHref} className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
+              <Link key={l.level} href={beginHref} className="group card overflow-hidden">
                 <PlaybookCover slug={l.slug} title={`Bell Piano ${l.name}`} levelLabel={`Level ${l.level}`} className="transition duration-300 group-hover:scale-[1.02]" />
                 <div className="p-4 text-sm">
                   <p className="text-ink/70 dark:text-gray-300">{l.note}</p>
-                  <p className="mt-1 text-xs text-gold">Available now</p>
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-gold"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Available now</p>
                 </div>
               </Link>
             ) : (
@@ -177,17 +184,17 @@ export default async function Landing() {
       </section>
 
       {/* Pricing (placeholder) */}
-      <section className="bg-white py-16 dark:bg-night-soft">
+      <section className="border-t border-ink/[0.06] bg-white py-20 dark:border-white/5 dark:bg-night-soft">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="label">Plans</p>
           <h2 className="mt-2 font-serif text-4xl font-semibold">For students, families, teachers and studios</h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {tiers.map((t) => (
-              <div key={t.id} className="card p-6">
-                <p className="font-medium">{t.name}</p>
-                <p className="mt-2 font-serif text-4xl font-semibold">{t.monthlyPriceCents > 0 ? formatCents(t.monthlyPriceCents) : "Contact us"}{t.monthlyPriceCents > 0 && <span className="font-sans text-sm font-normal text-ink/60 dark:text-gray-400"> /mo</span>}</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-ink/70 dark:text-gray-300">
-                  {t.features.map((f) => <li key={f}>✓ {f}</li>)}
+              <div key={t.id} className="card flex flex-col p-6 transition duration-200 hover:-translate-y-0.5 hover:border-gold/40">
+                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-ink/70 dark:text-gray-300">{t.name}</p>
+                <p className="mt-3 border-b border-ink/[0.07] pb-4 font-serif text-5xl font-semibold dark:border-white/10">{t.monthlyPriceCents > 0 ? formatCents(t.monthlyPriceCents) : "Contact us"}{t.monthlyPriceCents > 0 && <span className="font-sans text-sm font-normal text-ink/60 dark:text-gray-400"> /mo</span>}</p>
+                <ul className="mt-4 space-y-2.5 text-sm text-ink/75 dark:text-gray-300">
+                  {t.features.map((f) => <li key={f} className="flex items-start gap-2.5"><span aria-hidden="true" className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="m2.5 6.2 2.2 2.2 4.8-4.8" /></svg></span><span><span className="sr-only">✓ </span>{f}</span></li>)}
                 </ul>
               </div>
             ))}
