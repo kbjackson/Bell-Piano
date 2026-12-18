@@ -18,9 +18,9 @@ export default async function Dashboard() {
   const roleNames = [ctx.user.isSuperAdmin ? ROLE_LABEL.SUPER_ADMIN : null, ...ctx.roles.map((r) => ROLE_LABEL[r])].filter(Boolean);
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6">
-      <div>
+      <div className="dark brand-band overflow-hidden rounded-3xl px-6 py-9 shadow-[0_30px_60px_-30px_rgb(16_20_31/0.6)] sm:px-10 sm:py-12">
         <p className="label">{ctx.tenant.brandName ?? ctx.tenant.name} · {roleNames.join(" · ")}</p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold">Welcome, {ctx.user.name.split(" ")[0]}</h1>
+        <h1 className="mt-3 font-serif text-4xl font-semibold text-white sm:text-5xl">Welcome, <span className="gold-text pr-1">{ctx.user.name.split(" ")[0]}</span></h1>
       </div>
       {ctx.studentProfileId && <StudentDashboard ctx={ctx} spId={ctx.studentProfileId} />}
       {(ctx.roles.includes("TEACHER") || ctx.roles.includes("SCHOOL_ADMIN")) && <TeacherDashboard ctx={ctx} />}
@@ -34,9 +34,9 @@ export default async function Dashboard() {
 
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="card p-5">
-      <p className="text-xs uppercase tracking-wider text-ink/60 dark:text-gray-400">{label}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold">{value}</p>
+    <div className="card stat-card p-5">
+      <p className="stat-label">{label}</p>
+      <p className="font-serif font-semibold">{value}</p>
       {sub && <p className="text-xs text-ink/50 dark:text-gray-500">{sub}</p>}
     </div>
   );
@@ -163,9 +163,9 @@ async function TeacherDashboard({ ctx }: { ctx: Ctx }) {
         <Link href="/teach" className="btn-primary">Open teaching tools</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Link href="/teach/students" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students}</p></Link>
-        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p></Link>
-        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Completions to approve</p><p className="mt-1 font-serif text-3xl font-semibold">{approvals}</p></Link>
+        <Link href="/teach/students" className="card stat-card p-5"><p className="stat-label">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students}</p></Link>
+        <Link href="/teach/review" className="card stat-card p-5"><p className="stat-label">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p></Link>
+        <Link href="/teach/review" className="card stat-card p-5"><p className="stat-label">Completions to approve</p><p className="mt-1 font-serif text-3xl font-semibold">{approvals}</p></Link>
       </div>
     </section>
   );

@@ -23,10 +23,10 @@ export default async function TeachHome() {
   return (
     <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/teach/students" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students.length}</p></Link>
-        <Link href="/teach/review" className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p><p className="text-xs text-ink/50">{approvals} completion{approvals === 1 ? "" : "s"} awaiting approval</p></Link>
-        <div className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">Studio practice this week</p><p className="mt-1 font-serif text-3xl font-semibold">{formatDuration(totalWeek)}</p></div>
-        <div className="card p-5"><p className="text-xs uppercase tracking-wider text-ink/60">No practice in 7 days</p><p className="mt-1 font-serif text-3xl font-semibold">{inactive.length}</p></div>
+        <Link href="/teach/students" className="card stat-card p-5"><p className="stat-label">Students</p><p className="mt-1 font-serif text-3xl font-semibold">{students.length}</p></Link>
+        <Link href="/teach/review" className="card stat-card p-5"><p className="stat-label">Recordings to review</p><p className="mt-1 font-serif text-3xl font-semibold">{toReview}</p><p className="text-xs text-ink/50">{approvals} completion{approvals === 1 ? "" : "s"} awaiting approval</p></Link>
+        <div className="card stat-card p-5"><p className="stat-label">Studio practice this week</p><p className="mt-1 font-serif text-3xl font-semibold">{formatDuration(totalWeek)}</p></div>
+        <div className="card stat-card p-5"><p className="stat-label">No practice in 7 days</p><p className="mt-1 font-serif text-3xl font-semibold">{inactive.length}</p></div>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card overflow-x-auto lg:col-span-2">
