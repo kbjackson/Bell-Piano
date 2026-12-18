@@ -81,7 +81,7 @@ export default async function Landing() {
             </div>
           </div>
           <div className="animate-fade-up [animation-delay:150ms]">
-            <div className="card relative p-6 ring-1 ring-gold/30 !bg-white/[0.04] backdrop-blur shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] lg:rotate-[0.6deg]">
+            <div className="card relative p-6 ring-1 ring-gold/30 !bg-white/[0.04] backdrop-blur shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)]">
               <KeyboardArt className="w-full" />
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 {[["Learn", "Guided lessons"], ["Practice", "Record and listen"], ["Master", "Track your progress"]].map(([t, s]) => (
