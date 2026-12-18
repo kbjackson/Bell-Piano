@@ -59,24 +59,20 @@ export default async function Landing() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        {/* Decorative: faint music-staff lines and a brass glow behind the hero. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-gold/15 blur-3xl dark:bg-gold/10" />
-          <div className="absolute inset-x-0 top-1/2 h-24 -translate-y-1/2 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_19px,rgb(31_42_68/0.06)_19px,rgb(31_42_68/0.06)_20px)] [mask-image:linear-gradient(90deg,transparent,black_20%,black_80%,transparent)] dark:bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_19px,rgb(255_255_255/0.05)_19px,rgb(255_255_255/0.05)_20px)]" />
-        </div>
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+      <section className="dark brand-band overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[560px] w-[560px] rounded-full bg-gold/20 blur-3xl" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
           <div className="animate-fade-up">
             <p className="label">Susan Staples Bell Music Company presents</p>
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-              Your musical journey <em className="text-gold">starts here.</em>
+            <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.0] tracking-tight text-white sm:text-6xl xl:text-7xl">
+              Your musical journey <em className="gold-text pr-2">starts here.</em>
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-ink/70 dark:text-gray-300">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/70 dark:text-gray-300">
               Learn at your own pace, develop your piano skills, and discover the joy of making music. Bell Piano Academy is a modern digital method book: guided lessons, beautiful sheet music, and a practice studio that records every attempt.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={beginHref} className="btn-primary px-7 py-3 text-base">Begin Learning</Link>
-              <Link href={resumeHref ?? "/login"} className="btn-ghost px-7 py-3 text-base">Resume Practice</Link>
+              <Link href={beginHref} className="btn-primary px-8 py-3.5 text-base">Begin Learning <span aria-hidden="true">→</span></Link>
+              <Link href={resumeHref ?? "/login"} className="btn-ghost px-8 py-3.5 text-base">Resume Practice</Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink/70 dark:text-gray-300">
               <a href="#levels" className="underline decoration-gold/60 decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-gold dark:hover:text-white">Select your skill level</a>
@@ -85,7 +81,7 @@ export default async function Landing() {
             </div>
           </div>
           <div className="animate-fade-up [animation-delay:150ms]">
-            <div className="card relative p-6 ring-1 ring-gold/20 shadow-[0_30px_60px_-30px_rgb(31_42_68/0.45)]">
+            <div className="card relative p-6 ring-1 ring-gold/30 !bg-white/[0.04] backdrop-blur shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] lg:rotate-[0.6deg]">
               <KeyboardArt className="w-full" />
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 {[["Learn", "Guided lessons"], ["Practice", "Record and listen"], ["Master", "Track your progress"]].map(([t, s]) => (
@@ -118,10 +114,10 @@ export default async function Landing() {
       )}
 
       {/* Welcome */}
-      <section className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+      <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
         <p className="label">A welcome from Susan Staples Bell Music Company</p>
         <div aria-hidden="true" className="mx-auto mt-5 flex items-center justify-center gap-3 text-gold"><span className="h-px w-16 bg-gradient-to-r from-transparent to-gold/60" /><span className="font-serif text-4xl leading-none">&ldquo;</span><span className="h-px w-16 bg-gradient-to-l from-transparent to-gold/60" /></div>
-        <blockquote className="mt-2 font-serif text-2xl leading-relaxed sm:text-3xl">
+        <blockquote className="mt-2 font-serif text-2xl italic leading-relaxed sm:text-[2.1rem] sm:leading-[1.45]">
           “Every pianist begins with a single note. Bell Piano Academy is here to guide each step, from your very first key to your first performance, so you can practice with confidence and hear yourself grow.”
         </blockquote>
         <p className="mt-3 text-xs text-ink/50 dark:text-gray-500">Placeholder welcome text — to be replaced with Susan’s approved message.</p>
@@ -131,7 +127,7 @@ export default async function Landing() {
       <section className="border-y border-ink/[0.06] bg-white py-20 dark:border-white/5 dark:bg-night-soft">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="label">How Bell Piano Academy works</p>
-          <h2 className="mt-2 font-serif text-4xl font-semibold">Nine simple steps, every lesson.</h2>
+          <h2 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">Nine simple steps, every lesson.</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s} className="group flex items-center gap-4 rounded-2xl border border-ink/[0.08] bg-ivory/40 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-white hover:shadow-[0_14px_30px_-18px_rgb(31_42_68/0.3)] dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-white/[0.04]">
@@ -163,9 +159,10 @@ export default async function Landing() {
       </section>
 
       {/* Skill levels & library */}
-      <section id="levels" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-20 sm:px-6">
+      <section id="levels" className="dark brand-band scroll-mt-20 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="label">Select your skill level</p>
-        <h2 className="mt-2 font-serif text-4xl font-semibold">The Bell Piano Academy playbook library</h2>
+        <h2 className="mt-2 font-serif text-4xl font-semibold text-white sm:text-5xl">The Bell Piano Academy playbook library</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((l) =>
             l.level === 1 ? (
@@ -181,13 +178,14 @@ export default async function Landing() {
             ),
           )}
         </div>
+        </div>
       </section>
 
       {/* Pricing (placeholder) */}
       <section className="border-t border-ink/[0.06] bg-white py-20 dark:border-white/5 dark:bg-night-soft">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="label">Plans</p>
-          <h2 className="mt-2 font-serif text-4xl font-semibold">For students, families, teachers and studios</h2>
+          <h2 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">For students, families, teachers and studios</h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {tiers.map((t) => (
               <div key={t.id} className="card flex flex-col p-6 transition duration-200 hover:-translate-y-0.5 hover:border-gold/40">

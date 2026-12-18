@@ -25,7 +25,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
+    <div className="mx-auto grid max-w-5xl items-stretch gap-8 px-4 py-14 lg:grid-cols-[1fr_28rem]">
+      <div aria-hidden="true" className="dark brand-band hidden overflow-hidden rounded-3xl p-10 shadow-[0_30px_60px_-30px_rgb(16_20_31/0.6)] lg:flex lg:flex-col lg:justify-end">
+        <p className="label">Bell Piano Academy™</p>
+        <p className="mt-4 font-serif text-5xl font-semibold leading-[1.05] text-white">Learn. Practice.<br /><span className="gold-text pr-1">Record. Master.</span></p>
+      </div>
+      <div>
       <div className="card relative overflow-hidden p-8 shadow-[0_30px_60px_-30px_rgb(31_42_68/0.4)] sm:p-10">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ink via-gold to-ink dark:from-gold-soft dark:via-gold dark:to-gold-soft" />
         <h1 className="font-serif text-3xl font-semibold">Welcome back</h1>
@@ -44,6 +49,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <p className="mt-1">student@ · teacher@ · parent@ · studio@ · solo@ · curriculum@ · admin@ bellpiano.test</p>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

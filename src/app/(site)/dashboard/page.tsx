@@ -18,9 +18,9 @@ export default async function Dashboard() {
   const roleNames = [ctx.user.isSuperAdmin ? ROLE_LABEL.SUPER_ADMIN : null, ...ctx.roles.map((r) => ROLE_LABEL[r])].filter(Boolean);
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6">
-      <div>
+      <div className="dark brand-band overflow-hidden rounded-3xl px-6 py-9 shadow-[0_30px_60px_-30px_rgb(16_20_31/0.6)] sm:px-10 sm:py-12">
         <p className="label">{ctx.tenant.brandName ?? ctx.tenant.name} · {roleNames.join(" · ")}</p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold">Welcome, {ctx.user.name.split(" ")[0]}</h1>
+        <h1 className="mt-3 font-serif text-4xl font-semibold text-white sm:text-5xl">Welcome, <span className="gold-text pr-1">{ctx.user.name.split(" ")[0]}</span></h1>
       </div>
       {ctx.studentProfileId && <StudentDashboard ctx={ctx} spId={ctx.studentProfileId} />}
       {(ctx.roles.includes("TEACHER") || ctx.roles.includes("SCHOOL_ADMIN")) && <TeacherDashboard ctx={ctx} />}
