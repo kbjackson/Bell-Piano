@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SheetViewer } from "./SheetViewer";
+import { PianoCredit } from "./PlaySampleButton";
 import { Recorder, type SavedRecording } from "./Recorder";
 import { Metronome } from "./Metronome";
 import { InstructionsModal, type Instruction } from "./InstructionsModal";
@@ -146,7 +147,7 @@ export function LessonStudio(p: Props) {
       {/* Main studio: sheet music + practice panel (side-by-side on landscape tablets and up) */}
       <div className="mx-auto grid max-w-[1600px] gap-4 p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <section className="card flex min-h-[60vh] flex-col overflow-hidden md:h-[calc(100vh-14rem)]" aria-label="Sheet music">
-          <SheetViewer sheets={p.lesson.sheets} zoom={zoom} onZoom={setZoom} allowPrint={p.allowPrint} />
+          <SheetViewer sheets={p.lesson.sheets} zoom={zoom} onZoom={setZoom} allowPrint={p.allowPrint} tempo={p.lesson.tempo} audioId={p.lesson.referenceAudio[0]?.id} />
         </section>
 
         <aside className="card flex flex-col overflow-hidden md:h-[calc(100vh-14rem)]" aria-label="Practice studio">
@@ -208,6 +209,7 @@ export function LessonStudio(p: Props) {
       </div>}
       {focus && <p className="pb-4 text-center text-xs text-ink/50 dark:text-gray-500">© {new Date().getFullYear()} Susan Staples Bell Music Company. All rights reserved.</p>}
       {!focus && <p className="px-4 text-center text-xs text-ink/50 dark:text-gray-500">{p.copyright}</p>}
+      {p.lesson.sheets.some((s) => s.format === "MUSICXML") && <PianoCredit className="px-4 pb-4 text-center text-[11px] text-ink/50 dark:text-gray-500" />}
 
       <InstructionsModal open={showInstr} onClose={() => setShowInstr(false)} title={p.lesson.title} instruction={p.lesson.instruction} />
     </div>

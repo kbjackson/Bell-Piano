@@ -74,6 +74,7 @@ export default async function LessonEditor({ params, searchParams }: { params: P
             <div className="mt-4">
               <AssetManager
                 lessonId={l.id}
+                tempo={l.recommendedTempo}
                 sheets={l.sheetMusic.map((s) => ({ id: s.id, format: s.format, title: s.title, sizeBytes: s.sizeBytes, inline: !!s.inlineData }))}
                 audio={l.referenceAudio.map((a) => ({ id: a.id, title: a.title }))}
               />

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PlaySampleButton } from "./PlaySampleButton";
 
 type Sheet = { id: string; format: "PDF" | "SVG" | "PNG" | "MUSICXML"; title: string | null };
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
@@ -9,7 +10,7 @@ const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
  * OpenSheetMusicDisplay, PDFs are rendered with PDF.js, SVG/PNG are shown as
  * images. Assets are fetched from the authenticated /api/sheet endpoint.
  */
-export function SheetViewer({ sheets, zoom, onZoom, allowPrint }: { sheets: Sheet[]; zoom: number; onZoom: (z: number) => void; allowPrint: boolean }) {
+export function SheetViewer({ sheets, zoom, onZoom, allowPrint, tempo, audioId }: { sheets: Sheet[]; tempo: number | null; /** Reference audio, played for pages that are pictures rather than notes. */ audioId?: string; zoom: number; onZoom: (z: number) => void; allowPrint: boolean }) {
   const [active, setActive] = useState(0);
   const sheet = sheets[active];
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -38,6 +39,11 @@ export function SheetViewer({ sheets, zoom, onZoom, allowPrint }: { sheets: Shee
         </div>
         <button className="btn-ghost px-3 py-1.5" onClick={() => onZoom(1)}>Fit width</button>
         <button className="btn-ghost px-3 py-1.5" onClick={fitPage}>Fit page</button>
+        {sheet?.format === "MUSICXML" ? (
+          <PlaySampleButton source={{ kind: "score", url: `/api/sheet/${sheet.id}`, tempo }} name={sheet.title ?? "this page"} />
+        ) : audioId ? (
+          <PlaySampleButton source={{ kind: "audio", url: `/api/reference/${audioId}` }} name={sheet?.title ?? "this lesson"} />
+        ) : null}
         {sheets.length > 1 && (
           <div className="ml-auto flex items-center gap-1">
             <button className="btn-ghost px-3 py-1.5" disabled={active === 0} onClick={() => setActive(active - 1)} aria-label="Previous page">‹</button>

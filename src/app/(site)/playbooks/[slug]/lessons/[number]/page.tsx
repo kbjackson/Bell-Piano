@@ -35,7 +35,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
 
   const lesson = await db.lesson.findUniqueOrThrow({
     where: { id: summary.id },
-    include: { instruction: true, sheetMusic: { orderBy: { sortOrder: "asc" } }, referenceAudio: true },
+    include: { instruction: true, sheetMusic: { orderBy: { sortOrder: "asc" } }, referenceAudio: { orderBy: { createdAt: "asc" } } },
   });
   const mine = progress.find((p) => p.lessonId === lesson.id);
   const recordings = spId

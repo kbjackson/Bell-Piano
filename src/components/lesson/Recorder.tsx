@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useMicrophone, LevelMeter } from "./useMicrophone";
+import { stopSample } from "./samplePlayer";
 import { pickMimeType, formatDuration } from "./recording";
 
 export type SavedRecording = { id: string; createdAt: string; durationSec: number; status: "SAVED" | "SUBMITTED" | "REVIEWED" };
@@ -37,6 +38,7 @@ export function Recorder({ lessonId, initial, onStatus, enabled, enablePractice 
     setMsg(null);
     const stream = mic.stream ?? (await mic.enable(mic.deviceId || undefined));
     if (!stream) return;
+    stopSample(); // keep the sample out of the student's recording
     const mimeType = pickMimeType();
     const r = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
     chunks.current = [];
