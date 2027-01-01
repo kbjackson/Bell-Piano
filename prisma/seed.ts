@@ -2,6 +2,7 @@ import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { foundationsLessons, libraryPlaybooks } from "./data/foundations";
 import { toMusicXml } from "../src/lib/musicxml";
+import { addFoundationsPieces } from "./sheet-music";
 
 const db = new PrismaClient();
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? "BellPiano!2026";
@@ -50,12 +51,14 @@ async function main() {
       });
       const instr = { ...l.instruction, tempoNote: `Recommended tempo: ♩ = ${l.tempo}. Start slower if needed.` };
       await db.lessonInstruction.upsert({ where: { lessonId: lesson.id }, update: instr, create: { lessonId: lesson.id, ...instr } });
-      await db.sheetMusicAsset.deleteMany({ where: { lessonId: lesson.id } });
+      // Only replace seeded (inline) sheets; files uploaded in the curriculum editor have a storageKey and stay.
+      await db.sheetMusicAsset.deleteMany({ where: { lessonId: lesson.id, storageKey: null } });
       await db.sheetMusicAsset.create({
         data: { lessonId: lesson.id, format: "MUSICXML", title: l.exercise.title, inlineData: toMusicXml(l.exercise) },
       });
       prevId = lesson.id;
     }
+    await addFoundationsPieces(db, edition.id);
   }
   const foundations = await db.playbook.findUniqueOrThrow({ where: { slug: "foundations" } });
 

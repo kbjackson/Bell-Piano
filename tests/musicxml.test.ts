@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { parseToken, parseVoice, measureTicks, toMusicXml } from "@/lib/musicxml";
+import { parseToken, parseVoice, measureTicks, toMusicXml, beams } from "@/lib/musicxml";
 import { foundationsLessons } from "../prisma/data/foundations";
+import { foundationsPieces } from "../prisma/data/foundations-pieces";
 
 describe("musicxml generator", () => {
   it("parses pitch, duration, fingering and articulation", () => {
@@ -33,5 +34,29 @@ describe("musicxml generator", () => {
     expect(foundationsLessons).toHaveLength(20);
     for (const l of foundationsLessons) expect(() => toMusicXml(l.exercise)).not.toThrow();
     expect(new Set(foundationsLessons.map((l) => l.slug)).size).toBe(20);
+  });
+  it("prints accidentals only where the key signature does not cover them", () => {
+    expect(toMusicXml({ title: "t", treble: "F#4w" })).toContain("<accidental>sharp</accidental>");
+    expect(toMusicXml({ title: "t", keyFifths: 1, treble: "F#4w" })).not.toContain("<accidental>");
+    expect(toMusicXml({ title: "t", keyFifths: 1, treble: "F4w" })).toContain("<accidental>natural</accidental>");
+    expect(toMusicXml({ title: "t", keyFifths: -1, treble: "Bb4w" })).not.toContain("<accidental>");
+  });
+  it("beams eighth notes within a group", () => {
+    const [m] = parseVoice("Rq C4e D4e E4e F4e G4e A4e");
+    expect(beams(m, 8)).toEqual([undefined, "begin", "end", "begin", "continue", "continue", "end"]);
+  });
+  it("has one valid piece for each of the 20 lessons", () => {
+    expect(foundationsPieces.map((p) => p.lesson)).toEqual(foundationsLessons.map((l) => l.number));
+    for (const p of foundationsPieces) {
+      expect(() => toMusicXml(p, p.credit)).not.toThrow();
+      if (p.treble && p.bass) expect(parseVoice(p.treble)).toHaveLength(parseVoice(p.bass).length);
+      for (const v of [p.treble, p.bass]) {
+        if (!v) continue;
+        // Every slur that opens also closes.
+        const slurs = parseVoice(v).flat().map((n) => n.slur).filter(Boolean);
+        expect(slurs.length % 2).toBe(0);
+        slurs.forEach((s, i) => expect(s).toBe(i % 2 ? "stop" : "start"));
+      }
+    }
   });
 });
