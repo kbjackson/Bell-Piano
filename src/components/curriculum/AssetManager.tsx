@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PianoCredit, PlaySampleButton } from "@/components/lesson/PlaySampleButton";
 
 type Sheet = { id: string; format: string; title: string | null; sizeBytes: number | null; inline: boolean };
 type Audio = { id: string; title: string };
 
-export function AssetManager({ lessonId, sheets, audio }: { lessonId: string; sheets: Sheet[]; audio: Audio[] }) {
+export function AssetManager({ lessonId, tempo, sheets, audio }: { lessonId: string; tempo: number | null; sheets: Sheet[]; audio: Audio[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -40,9 +41,10 @@ export function AssetManager({ lessonId, sheets, audio }: { lessonId: string; sh
         <h3 className="font-medium">Sheet music pages</h3>
         <ul className="mt-2 space-y-2 text-sm">
           {sheets.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-2 rounded-lg bg-ink/5 p-2 dark:bg-white/5">
+            <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-ink/5 p-2 dark:bg-white/5">
               <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] text-white">{s.format}</span>
-              <span className="flex-1 truncate">{s.title ?? "Untitled"}{s.inline ? " · demo" : s.sizeBytes ? ` · ${(s.sizeBytes / 1024).toFixed(0)} KB` : ""}</span>
+              <span className="min-w-0 flex-1 basis-3/5 truncate">{s.title ?? "Untitled"}{s.inline ? " · demo" : s.sizeBytes ? ` · ${(s.sizeBytes / 1024).toFixed(0)} KB` : ""}</span>
+              {s.format === "MUSICXML" && <PlaySampleButton source={{ kind: "score", url: `/api/sheet/${s.id}`, tempo }} name={s.title ?? "this page"} className="btn-gold px-3 py-0.5 text-xs" />}
               <a href={`/api/sheet/${s.id}`} target="_blank" className="text-xs underline">View</a>
               <button className="btn-ghost px-2 py-0.5 text-xs" disabled={i === 0} onClick={() => move(s.id, "up")} aria-label="Move up">↑</button>
               <button className="btn-ghost px-2 py-0.5 text-xs" disabled={i === sheets.length - 1} onClick={() => move(s.id, "down")} aria-label="Move down">↓</button>
@@ -57,6 +59,8 @@ export function AssetManager({ lessonId, sheets, audio }: { lessonId: string; sh
           <button className="btn-primary" disabled={busy}>{busy ? "Uploading…" : "Upload sheet music"}</button>
         </form>
         <p className="mt-1 text-xs text-ink/50">PDF, PNG, SVG or uncompressed MusicXML, up to 20 MB. Multiple files show as pages.</p>
+        <p className="mt-1 text-xs text-ink/50">“Play sample” plays the notes in MusicXML pages. PDF, PNG and SVG pages are pictures, so students hear the first reference audio below instead.</p>
+        {sheets.some((s) => s.format === "MUSICXML") && <PianoCredit className="mt-1 text-xs text-ink/50" />}
       </div>
       <div>
         <h3 className="font-medium">Reference / demonstration audio</h3>

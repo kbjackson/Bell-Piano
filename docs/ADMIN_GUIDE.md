@@ -26,7 +26,7 @@
 - **Playbooks** — create a playbook (it starts with an empty draft *1st Edition*) and edit its details. Covers are colour placeholders until artwork is supplied.
 - **Editions** — the edition marked *Current* and *Published* is what students see. To revise a book students are already using, *Create edition* → *Copy of 1st Edition*, edit, publish, then *Make current*. Progress stays with the edition each student practiced.
 - **Lessons** — add lessons, drag them (or use the arrows) into order and *Save order*; numbers and the unlock chain update automatically. Lessons that students have practiced can't be deleted.
-- **Lesson editor** — title, tempo, objective, instructions (one item per line), YouTube/Vimeo video, sheet music pages (PDF, PNG, SVG or MusicXML up to 20 MB, reorderable) and reference audio. *Preview as student* shows the lesson exactly as students see it, even for drafts.
+- **Lesson editor** — title, tempo, objective, instructions (one item per line), YouTube/Vimeo video, sheet music pages (PDF, PNG, SVG or MusicXML up to 20 MB, reorderable) and reference audio. **▶ Play sample** beside a MusicXML page plays its notes, as students hear them; for PDF, PNG and SVG pages students hear the first reference audio instead. *Preview as student* shows the lesson exactly as students see it, even for drafts.
 - **Schools with access** (platform admins) — grant or revoke a playbook for a studio. Phase 3 subscriptions will do this automatically.
 
 ## Subscriptions (menu → Accounts & billing, platform admins only)

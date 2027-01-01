@@ -1,0 +1,7 @@
+Piano samples: Salamander Grand Piano V3 by Alexander Holm
+Source: https://archive.org/details/SalamanderGrandPianoV3
+License: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
+
+Changes: one velocity layer, a subset of notes, shortened to 6 seconds with a
+fade-out and re-encoded as 64 kbit/s MP3. File names use "s" for sharp.
+The license requires the credit shown on lesson pages. Keep it if these files stay.
