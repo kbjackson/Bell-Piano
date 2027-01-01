@@ -11,7 +11,7 @@
  *   C4q@1      fingering
  *   C4q'       staccato
  *   C4q(  E4q) slur start / stop
- *   !p !mf !f  dynamics (applies to the next note)
+ *   !p !mf !f  dynamics, also !pp !mp !ff (applies to the next note)
  *   *Ped *Up   pedal down / up text marks
  */
 
@@ -93,7 +93,30 @@ export function measureTicks(notes: ParsedNote[]) {
   return notes.reduce((s, n) => s + n.ticks, 0);
 }
 
-function noteXml(n: ParsedNote, staff: number): string {
+/** Alteration a key signature already gives a step (so no accidental is printed). */
+function keyAlter(step: string, fifths: number) {
+  const order = "FCGDAEB";
+  if (fifths > 0) return order.slice(0, fifths).includes(step) ? 1 : 0;
+  return fifths < 0 && order.slice(fifths).includes(step) ? -1 : 0;
+}
+
+/** Beam state per note: runs of eighth notes joined within each beam group. */
+export function beams(notes: ParsedNote[], groupTicks: number): (undefined | "begin" | "continue" | "end")[] {
+  let at = 0;
+  const group = notes.map((n) => {
+    const g = n.type === "eighth" && !n.dotted && n.pitches.length ? Math.floor(at / groupTicks) : -1;
+    at += n.ticks;
+    return g;
+  });
+  return group.map((g, i) => {
+    if (g < 0) return undefined;
+    const before = i > 0 && group[i - 1] === g;
+    const after = group[i + 1] === g;
+    return before ? (after ? "continue" : "end") : after ? "begin" : undefined;
+  });
+}
+
+function noteXml(n: ParsedNote, staff: number, fifths: number, beam?: string): string {
   const dirs: string[] = [];
   if (n.dynamic)
     dirs.push(
@@ -113,8 +136,8 @@ function noteXml(n: ParsedNote, staff: number): string {
       if (n.staccato) notations.push(`<articulations><staccato/></articulations>`);
       if (n.fingering) notations.push(`<technical><fingering>${n.fingering}</fingering></technical>`);
     }
-    const acc = p && p.alter ? `<accidental>${p.alter > 0 ? "sharp" : "flat"}</accidental>` : "";
-    return `<note>${chord ? "<chord/>" : ""}${pitch}<duration>${n.ticks}</duration><voice>${staff}</voice><type>${n.type}</type>${n.dotted ? "<dot/>" : ""}${acc}<staff>${staff}</staff>${notations.length ? `<notations>${notations.join("")}</notations>` : ""}</note>`;
+    const acc = p && p.alter !== keyAlter(p.step, fifths) ? `<accidental>${p.alter > 0 ? "sharp" : p.alter < 0 ? "flat" : "natural"}</accidental>` : "";
+    return `<note>${chord ? "<chord/>" : ""}${pitch}<duration>${n.ticks}</duration><voice>${staff}</voice><type>${n.type}</type>${n.dotted ? "<dot/>" : ""}${acc}<staff>${staff}</staff>${!chord && beam ? `<beam number="1">${beam}</beam>` : ""}${notations.length ? `<notations>${notations.join("")}</notations>` : ""}</note>`;
   };
   if (n.pitches.length === 0) return dirs.join("") + common(false);
   return dirs.join("") + n.pitches.map((p, i) => common(i > 0, p)).join("");
@@ -127,6 +150,11 @@ export function toMusicXml(ex: Exercise, composer = "Bell Piano Academy demo exe
   const grand = treble.length > 0 && bass.length > 0;
   const count = Math.max(treble.length, bass.length);
   const expected = (beats * DIV * 4) / beatType;
+  const fifths = ex.keyFifths ?? 0;
+  const voice = (notes: ParsedNote[], staff: number) => {
+    const b = beams(notes, beatType === 4 && beats === 4 ? DIV * 2 : expected);
+    return notes.map((n, k) => noteXml(n, staff, fifths, b[k])).join("");
+  };
   const measures: string[] = [];
   for (let i = 0; i < count; i++) {
     let body = "";
@@ -136,7 +164,7 @@ export function toMusicXml(ex: Exercise, composer = "Bell Piano Academy demo exe
         : treble.length
           ? `<clef><sign>G</sign><line>2</line></clef>`
           : `<clef><sign>F</sign><line>4</line></clef>`;
-      body += `<attributes><divisions>${DIV}</divisions><key><fifths>${ex.keyFifths ?? 0}</fifths></key><time><beats>${beats}</beats><beat-type>${beatType}</beat-type></time>${clefs}</attributes>`;
+      body += `<attributes><divisions>${DIV}</divisions><key><fifths>${fifths}</fifths></key><time><beats>${beats}</beats><beat-type>${beatType}</beat-type></time>${clefs}</attributes>`;
       if (ex.tempo)
         body += `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${ex.tempo}</per-minute></metronome></direction-type><sound tempo="${ex.tempo}"/></direction>`;
     }
@@ -144,12 +172,12 @@ export function toMusicXml(ex: Exercise, composer = "Bell Piano Academy demo exe
     const bm = bass[i];
     if (tm) {
       if (measureTicks(tm) !== expected) throw new Error(`${ex.title}: treble measure ${i + 1} has wrong length`);
-      body += tm.map((n) => noteXml(n, 1)).join("");
+      body += voice(tm, 1);
     }
     if (bm) {
       if (measureTicks(bm) !== expected) throw new Error(`${ex.title}: bass measure ${i + 1} has wrong length`);
       if (tm) body += `<backup><duration>${expected}</duration></backup>`;
-      body += bm.map((n) => noteXml(n, grand ? 2 : 1)).join("");
+      body += voice(bm, grand ? 2 : 1);
     }
     if (i === count - 1) body += `<barline location="right"><bar-style>light-heavy</bar-style></barline>`;
     measures.push(`<measure number="${i + 1}">${body}</measure>`);

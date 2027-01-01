@@ -80,7 +80,7 @@ function MusicXmlView({ id, zoom }: { id: string; zoom: number }) {
         ]);
         if (cancelled || !ref.current) return;
         ref.current.innerHTML = "";
-        const osmd = new OpenSheetMusicDisplay(ref.current, { autoResize: true, drawTitle: true, drawComposer: false, drawPartNames: false, drawingParameters: "default", backend: "svg" });
+        const osmd = new OpenSheetMusicDisplay(ref.current, { autoResize: true, drawTitle: true, drawComposer: true, drawPartNames: false, drawingParameters: "default", backend: "svg" });
         await osmd.load(xml);
         osmd.zoom = zoom;
         osmd.render();

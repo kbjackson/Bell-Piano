@@ -8,7 +8,7 @@
 | Brand colours & fonts | `src/app/globals.css` (`@theme`), `src/app/layout.tsx` | Navy `#1f2a44`, brass `#b08d57`, ivory are placeholders. |
 | Hero / keyboard illustration | `src/components/KeyboardArt.tsx`, `src/assets/keyboard*.webp` | ✅ Replaced with Ken's gold-trimmed keyboard graphic (Dec 2026). |
 | Playbook covers | `src/components/PlaybookCover.tsx`, `src/assets/covers/` | ✅ Ken's cover art for Foundations, Discovery, Mastery and Performance (Dec 2026). New playbooks fall back to a colour card until art is added to `PlaybookCover.tsx`. Do **not** use third-party book covers. |
-| Sheet music | `prisma/data/foundations.ts` | Simple original drills. Replace with publisher-authorised SSB curriculum (PDF/SVG/PNG/MusicXML). |
+| Sheet music | `prisma/data/foundations-pieces.ts`, `prisma/data/foundations.ts` | 19 public domain pieces and 1 original, one per Foundations lesson, plus the original drills as page 2. Sources: [SHEET_MUSIC_SOURCES.md](SHEET_MUSIC_SOURCES.md). Needs Susan's review; replace with SSB curriculum as it arrives. |
 | Lesson instructions | `prisma/data/foundations.ts` | Draft text; Susan retains editorial control. |
 | Welcome message & intro video | `src/app/(site)/page.tsx` | Placeholder quote and video slot. |
 | Pricing | Admin → Subscription levels (`/admin/plans`); starting values in the `20261210080000_subscription_management` migration | Illustrative only: Individual $9.99, Family $19.99, Teacher $39.99, Studio $99.99 per month; annual = 10× monthly; School = contact us. Change them in the admin screen. |
