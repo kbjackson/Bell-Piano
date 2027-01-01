@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import favicon from "@/assets/brand/favicon-32.png";
 import appleIcon from "@/assets/brand/apple-touch-icon.png";
 
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-cormorant" });
-const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Fonts live in the repo (SIL Open Font License) so a build never depends on Google Fonts.
+const serif = localFont({ src: "../assets/fonts/cormorant-garamond-latin-wght-normal.woff2", weight: "300 700", variable: "--font-cormorant", adjustFontFallback: "Times New Roman" });
+const sans = localFont({ src: "../assets/fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: { default: "Bell Piano Academy — Learn. Practice. Record. Master.", template: "%s · Bell Piano Academy" },
